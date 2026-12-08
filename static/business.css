@@ -1,0 +1,839 @@
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #111827;
+}
+
+
+a {
+    text-decoration: none;
+}
+
+
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+
+    width: 245px;
+    height: 100vh;
+
+    background: #111827;
+    color: white;
+
+    padding: 25px 15px;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 100;
+}
+
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+
+    padding-left: 10px;
+
+    letter-spacing: -0.5px;
+}
+
+
+.logo-subtitle {
+    color: #9ca3af;
+
+    font-size: 12px;
+
+    padding-left: 10px;
+
+    margin-top: 3px;
+    margin-bottom: 28px;
+}
+
+
+.menu {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+
+.menu a,
+.sidebar-bottom a {
+    color: #d1d5db;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 11px 12px;
+
+    border-radius: 7px;
+
+    font-size: 14px;
+
+    transition: 0.2s;
+}
+
+
+.menu a:hover,
+.sidebar-bottom a:hover {
+    background: #1f2937;
+    color: white;
+}
+
+
+.menu a.active {
+    background: #2563eb;
+    color: white;
+}
+
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+
+.sidebar-bottom a {
+    color: #fca5a5;
+}
+
+
+.sidebar-bottom a:hover {
+    background: #7f1d1d;
+    color: white;
+}
+
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.main {
+    margin-left: 245px;
+
+    min-height: 100vh;
+
+    padding: 25px;
+}
+
+
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.topbar {
+    background: white;
+
+    padding: 20px 24px;
+
+    border-radius: 12px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 22px;
+
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+.topbar h1 {
+    margin: 0;
+
+    font-size: 25px;
+
+    color: #111827;
+}
+
+
+.topbar p {
+    margin: 6px 0 0;
+
+    color: #6b7280;
+
+    font-size: 14px;
+}
+
+
+.user-box {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.user-box strong {
+    display: block;
+
+    font-size: 14px;
+}
+
+
+.user-box small {
+    display: block;
+
+    color: #6b7280;
+
+    margin-top: 3px;
+
+    font-size: 12px;
+}
+
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+
+    background: #2563eb;
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+
+    text-transform: uppercase;
+}
+
+
+
+/* =========================================================
+   PANEL
+========================================================= */
+
+.panel {
+    background: white;
+
+    border-radius: 12px;
+
+    margin-bottom: 22px;
+
+    padding: 25px;
+
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+.panel-header {
+    margin-bottom: 22px;
+}
+
+
+.panel-header h2 {
+    margin: 0;
+
+    font-size: 19px;
+
+    color: #111827;
+}
+
+
+.panel-header p {
+    margin: 6px 0 0;
+
+    font-size: 13px;
+
+    color: #6b7280;
+}
+
+
+
+/* =========================================================
+   BUSINESS FORM
+========================================================= */
+
+.business-form {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 18px;
+}
+
+
+.form-group {
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.form-group label {
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #374151;
+
+    margin-bottom: 7px;
+}
+
+
+.form-group label span {
+    color: #dc2626;
+}
+
+
+.form-group input,
+.form-group select {
+    width: 100%;
+
+    height: 42px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 7px;
+
+    padding: 0 12px;
+
+    font-size: 13px;
+
+    outline: none;
+
+    background: white;
+
+    color: #111827;
+}
+
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(37, 99, 235, 0.1);
+}
+
+
+.form-submit {
+    display: flex;
+
+    align-items: flex-end;
+}
+
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn {
+    border: none;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 11px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+
+.btn-primary {
+    background: #2563eb;
+
+    color: white;
+
+    padding: 11px 18px;
+
+    font-size: 13px;
+}
+
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+
+.btn-view {
+    background: #e0f2fe;
+
+    color: #0369a1;
+}
+
+
+.btn-view:hover {
+    background: #bae6fd;
+}
+
+
+.btn-edit {
+    background: #e0e7ff;
+
+    color: #3730a3;
+}
+
+
+.btn-edit:hover {
+    background: #c7d2fe;
+}
+
+
+.btn-warning {
+    background: #fef3c7;
+
+    color: #92400e;
+}
+
+
+.btn-warning:hover {
+    background: #fde68a;
+}
+
+
+.btn-success {
+    background: #dcfce7;
+
+    color: #166534;
+}
+
+
+.btn-success:hover {
+    background: #bbf7d0;
+}
+
+
+.btn-delete {
+    background: #fee2e2;
+
+    color: #991b1b;
+}
+
+
+.btn-delete:hover {
+    background: #fecaca;
+}
+
+
+
+/* =========================================================
+   BUSINESS LIST HEADER
+========================================================= */
+
+.business-list-header {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+
+.search-box {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+}
+
+
+.search-box input {
+    width: 240px;
+
+    height: 40px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 7px;
+
+    padding: 0 12px;
+
+    outline: none;
+
+    font-size: 13px;
+}
+
+
+.search-box input:focus {
+    border-color: #2563eb;
+}
+
+
+.search-btn {
+    height: 40px;
+
+    border: none;
+
+    background: #2563eb;
+
+    color: white;
+
+    padding: 0 15px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+
+.search-btn:hover {
+    background: #1d4ed8;
+}
+
+
+.clear-btn {
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    padding: 0 12px;
+
+    background: #f3f4f6;
+
+    color: #374151;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+}
+
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 1100px;
+}
+
+
+thead {
+    background: #f9fafb;
+}
+
+
+th {
+    text-align: left;
+
+    padding: 13px 12px;
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.4px;
+
+    color: #6b7280;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+td {
+    padding: 14px 12px;
+
+    border-bottom: 1px solid #f0f1f3;
+
+    font-size: 13px;
+
+    color: #374151;
+
+    vertical-align: middle;
+}
+
+
+tbody tr:hover {
+    background: #fafafa;
+}
+
+
+.business-name strong {
+    color: #111827;
+}
+
+
+.empty {
+    color: #9ca3af;
+}
+
+
+
+/* =========================================================
+   TYPE BADGE
+========================================================= */
+
+.type-badge {
+    display: inline-block;
+
+    background: #f3f4f6;
+
+    color: #374151;
+
+    padding: 5px 8px;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.status {
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+}
+
+
+.status.active {
+    background: #dcfce7;
+
+    color: #166534;
+}
+
+
+.status.inactive {
+    background: #fee2e2;
+
+    color: #991b1b;
+}
+
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    flex-wrap: wrap;
+}
+
+
+.actions form {
+    margin: 0;
+}
+
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+    text-align: center;
+
+    padding: 70px 20px;
+}
+
+
+.empty-icon {
+    font-size: 50px;
+
+    margin-bottom: 12px;
+}
+
+
+.empty-state h3 {
+    margin: 0;
+
+    font-size: 20px;
+
+    color: #111827;
+}
+
+
+.empty-state p {
+    color: #6b7280;
+
+    font-size: 14px;
+
+    margin: 8px 0 20px;
+}
+
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .business-form {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .sidebar {
+        width: 210px;
+    }
+
+
+    .main {
+        margin-left: 210px;
+
+        padding: 18px;
+    }
+
+
+    .topbar {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 15px;
+    }
+
+
+    .business-list-header {
+        flex-direction: column;
+
+        align-items: flex-start;
+    }
+
+
+    .search-box {
+        width: 100%;
+    }
+
+
+    .search-box input {
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .sidebar {
+        position: relative;
+
+        width: 100%;
+
+        height: auto;
+
+        min-height: auto;
+    }
+
+
+    .main {
+        margin-left: 0;
+
+        padding: 12px;
+    }
+
+
+    .business-form {
+        grid-template-columns: 1fr;
+    }
+
+
+    .form-submit {
+        align-items: stretch;
+    }
+
+
+    .btn-primary {
+        width: 100%;
+    }
+
+
+    .search-box {
+        flex-wrap: wrap;
+    }
+
+
+    .search-box input {
+        width: 100%;
+    }
+
+
+    .search-btn,
+    .clear-btn {
+        flex: 1;
+    }
+
+}

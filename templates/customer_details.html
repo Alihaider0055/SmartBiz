@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartBiz | Customer Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        .topbar {
+            background: #102a43;
+            color: white;
+            padding: 17px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            background: #24445f;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .nav a:hover {
+            background: #35617f;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 32px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e6ebf2;
+            border-radius: 13px;
+            padding: 25px;
+            box-shadow: 0 4px 18px #1720330d;
+        }
+
+        .card h1 {
+            margin: 0 0 22px;
+            font-size: 26px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0;
+        }
+
+        .details div {
+            padding: 14px 10px;
+            border-bottom: 1px solid #edf0f4;
+            overflow-wrap: anywhere;
+        }
+
+        .label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .value {
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .btn {
+            display: inline-block;
+            border-radius: 7px;
+            padding: 11px 15px;
+            background: #1264a3;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #0d4f83;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        @media (max-width: 500px) {
+            .topbar {
+                padding: 15px 4%;
+            }
+
+            .nav {
+                gap: 6px;
+            }
+
+            .nav a {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .card h1 {
+                font-size: 23px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .details div {
+                padding: 10px 5px;
+            }
+
+            .details .label {
+                padding-bottom: 3px;
+                border-bottom: none;
+            }
+
+            .details .value {
+                padding-top: 3px;
+            }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">SmartBiz</div>
+
+        <nav class="nav">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/customers">Customers</a>
+            <a href="/products">Products</a>
+            <a href="/sales">Sales</a>
+            <a href="/logout">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="card">
+
+            <h1>Customer Details</h1>
+
+            <div class="details">
+
+                <div class="label">Customer ID</div>
+                <div class="value">
+                    {{ customer[0] }}
+                </div>
+
+                <div class="label">Customer Name</div>
+                <div class="value">
+                    {{ customer[1]|e }}
+                </div>
+
+                <div class="label">Phone</div>
+                <div class="value">
+                    {{ customer[2]|e if customer[2] else '-' }}
+                </div>
+
+                <div class="label">Email</div>
+                <div class="value">
+                    {{ customer[3]|e if customer[3] else '-' }}
+                </div>
+
+                <div class="label">Address</div>
+                <div class="value">
+                    {{ customer[4]|e if customer[4] else '-' }}
+                </div>
+
+                <div class="label">Status</div>
+                <div class="value">
+                    <span class="status {{ 'active' if customer[5] == 'active' else 'inactive' }}">
+                        {{ customer[5]|title|e }}
+                    </span>
+                </div>
+
+                <div class="label">Created At</div>
+                <div class="value">
+                    {{ customer[6] if customer[6] else '-' }}
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <a class="btn btn-secondary" href="/customers">
+                    Back to Customers
+                </a>
+
+                <a class="btn" href="/customers/edit/{{ customer[0] }}">
+                    Edit Customer
+                </a>
+            </div>
+
+        </section>
+    </main>
+
+</body>
+</html>

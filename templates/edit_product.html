@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Edit Product</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif;
+               background: #f4f6fb; color: #1f2937; padding: 24px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .panel {
+            background: white; border-radius: 14px; padding: 30px;
+            box-shadow: 0 2px 12px #0000000a;
+        }
+
+        .panel h1 {
+            font-size: 24px; margin-bottom: 6px;
+        }
+        .panel .sub {
+            color: #6b7280; font-size: 13px; margin-bottom: 24px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        .grid .span-2 { grid-column: span 2; }
+
+        .field label {
+            display: block; font-size: 13px; font-weight: 700;
+            color: #4b5563; margin-bottom: 7px;
+        }
+        .field label span { color: #dc2626; }
+        .field input, .field select {
+            width: 100%; padding: 12px; border: 1px solid #dce2ed;
+            border-radius: 8px; background: #fff; font-size: 14px;
+            outline: none;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15;
+        }
+        .field .hint {
+            font-size: 11px; color: #9ca3af; margin-top: 5px;
+        }
+
+        .barcode-highlight {
+            background: #fef3c7;
+            font-family: monospace;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .form-actions {
+            display: flex; gap: 10px; margin-top: 26px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block; text-decoration: none; border: 0;
+            border-radius: 8px; padding: 12px 22px; cursor: pointer;
+            font-size: 13px; font-weight: 700;
+            text-align: center;
+        }
+        .primary { background: #2563eb; color: #fff; }
+        .primary:hover { background: #1d4ed8; }
+        .secondary { background: #edf0f7; color: #34405a; }
+        .secondary:hover { background: #dde3ef; }
+        .danger { background: #fee2e2; color: #991b1b; }
+        .danger:hover { background: #fecaca; }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .grid .span-2 { grid-column: auto; }
+            .form-actions { flex-direction: column; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <section class="panel">
+        <h1>✏️ Edit Product</h1>
+        <p class="sub">Update product information</p>
+
+        <form action="/products/edit/{{ product[0] }}" method="POST">
+            <div class="grid">
+
+                <div class="field span-2">
+                    <label>Product Name <span>*</span></label>
+                    <input type="text" name="product_name"
+                           value="{{ product[2] }}" required maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>SKU / Code (optional)</label>
+                    <input type="text" name="sku"
+                           value="{{ product[3] or '' }}" maxlength="80"
+                           placeholder="Leave empty if not needed">
+                </div>
+
+                <div class="field">
+                    <label>Barcode</label>
+                    <input type="text" name="barcode"
+                           value="{{ product[10] or '' }}" maxlength="50"
+                           class="barcode-highlight"
+                           placeholder="Scan or type barcode">
+                </div>
+
+                <div class="field">
+                    <label>Category</label>
+                    <input type="text" name="category"
+                           value="{{ product[4] or '' }}" maxlength="100"
+                           placeholder="e.g. Mobile, Grocery">
+                </div>
+
+                <div class="field">
+                    <label>Business <span>*</span></label>
+                    <select name="business_id" required>
+                        {% for b in businesses %}
+                        <option value="{{ b[0] }}"
+                            {% if b[0] == product[1] %}selected{% endif %}>
+                            {{ b[1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Purchase Price (Rs.) <span>*</span></label>
+                    <input type="number" name="purchase_price"
+                           min="0" step="0.01"
+                           value="{{ product[5] }}" required>
+                </div>
+
+                <div class="field">
+                    <label>Sale Price (Rs.) <span>*</span></label>
+                    <input type="number" name="sale_price"
+                           min="0" step="0.01"
+                           value="{{ product[6] }}" required>
+                </div>
+
+                <div class="field">
+                    <label>Stock Quantity <span>*</span></label>
+                    <input type="number" name="stock_quantity"
+                           min="0" step="1"
+                           value="{{ product[7] }}" required>
+                </div>
+
+                <div class="field">
+                    <label>Minimum Stock Level <span>*</span></label>
+                    <input type="number" name="minimum_stock_level"
+                           min="0" step="1"
+                           value="{{ product[8] }}" required>
+                    <div class="hint">
+                        Low stock alert triggers below this value.
+                    </div>
+                </div>
+
+                <div class="field span-2">
+                    <label>Profit Per Unit (calculated)</label>
+                    <input type="text"
+                           value="Rs. {{ '%.2f'|format((product[6]|float) - (product[5]|float)) }}"
+                           readonly
+                           style="background:#dcfce7;color:#166534;font-weight:700;">
+                    <div class="hint">Sale price − Purchase price</div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">
+                    💾 Update Product
+                </button>
+                <a href="/products" class="btn secondary">← Cancel</a>
+                <button type="submit" class="btn danger" formaction="/products/delete/{{ product[0] }}" formmethod="POST" formnovalidate onclick="return confirm('Delete this product permanently?');">🗑 Delete Product</button>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+</body>
+</html>

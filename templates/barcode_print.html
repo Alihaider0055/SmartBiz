@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Barcode Labels</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb;
+               color: #1f2937; padding: 24px; }
+
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        .sub { color: #6b7280; margin-bottom: 20px; font-size: 13px; }
+
+        /* CONTROLS */
+        .controls {
+            background: white; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .controls h2 {
+            font-size: 16px; margin-bottom: 14px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px; align-items: end;
+        }
+        .field label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: #4b5563; margin-bottom: 6px;
+        }
+        .field input, .field select {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid #d1d9e6; border-radius: 8px;
+            font-size: 13px; outline: none; background: white;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb1a;
+        }
+
+        .btn {
+            padding: 11px 20px; border: none; border-radius: 8px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-secondary { background: #edf0f7; color: #34405a; }
+        .btn-secondary:hover { background: #dde3ef; }
+
+        /* LABELS GRID */
+        .labels-panel {
+            background: white; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 12px #0000000a;
+        }
+        .labels-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .labels-header h2 { font-size: 18px; }
+        .labels-header .count {
+            font-size: 13px; color: #6b7280;
+        }
+
+        .labels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        /* EACH LABEL */
+        .label-card {
+            border: 1px dashed #d1d9e6;
+            border-radius: 8px;
+            padding: 14px 12px;
+            text-align: center;
+            background: white;
+            page-break-inside: avoid;
+            transition: 0.15s;
+        }
+        .label-card:hover {
+            border-color: #2563eb;
+            box-shadow: 0 2px 8px #2563eb1a;
+        }
+        .label-shop {
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; color: #1f2937;
+            margin-bottom: 6px;
+            white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .label-name {
+            font-size: 12px; font-weight: 600;
+            color: #1f2937; margin-bottom: 3px;
+            line-height: 1.3;
+            min-height: 32px;
+            display: flex; align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+        .label-price {
+            font-size: 16px; font-weight: 700;
+            color: #16a34a; margin: 6px 0;
+        }
+        .label-sku {
+            font-size: 10px; color: #6b7280;
+            font-family: monospace; margin-bottom: 8px;
+        }
+
+        /* BARCODE */
+        .barcode-svg {
+            width: 100%; height: 40px;
+            margin: 6px 0;
+        }
+        .barcode-text {
+            font-size: 10px; color: #1f2937;
+            font-family: monospace; letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* NO BARCODE */
+        .no-barcode {
+            font-size: 10px; color: #9ca3af;
+            padding: 12px 0;
+            font-style: italic;
+        }
+
+        .empty {
+            text-align: center; padding: 60px 20px;
+            color: #9ca3af; font-size: 14px;
+        }
+        .empty-icon { font-size: 50px; margin-bottom: 12px; }
+
+        /* PRINT STYLES */
+        @media print {
+            body { background: white; padding: 0; }
+            .controls, .labels-header, .btn { display: none !important; }
+            .labels-panel {
+                box-shadow: none; border-radius: 0; padding: 0;
+            }
+            .labels-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6mm;
+            }
+            .label-card {
+                border: 1px solid #999;
+                padding: 8px 6px;
+            }
+            @page {
+                size: A4;
+                margin: 8mm;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+            .labels-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 500px) {
+            .labels-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<h1>🏷️ Barcode Labels</h1>
+<p class="sub">Print barcode labels for products</p>
+
+<!-- CONTROLS -->
+<div class="controls">
+    <h2>Select Products</h2>
+    <form method="get" action="/barcode-print">
+        <div class="grid">
+            <input type="hidden" name="business_id" value="">
+            <div class="field">
+                <label>Category</label>
+                <input type="text" name="category"
+                       value="{{ category_filter }}"
+                       placeholder="e.g. Mobile">
+            </div>
+            <div class="field">
+                <label>Copies per Product</label>
+                <input type="number" name="copies" min="1" max="50"
+                       value="{{ copies or 1 }}">
+            </div>
+            <button class="btn btn-primary" type="submit">
+                🔍 Show Labels
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- LABELS -->
+<div class="labels-panel">
+
+    <div class="labels-header">
+        <h2>Labels Preview</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <span class="count">
+                {{ products|length }} product(s) ·
+                {{ products|length * (copies or 1) }} label(s)
+            </span>
+            <button class="btn btn-success" onclick="window.print()">
+                🖨 Print Labels
+            </button>
+        </div>
+    </div>
+
+    {% if products %}
+    <div class="labels-grid">
+        {% for p in products %}
+            {% for copy in range(copies or 1) %}
+            <div class="label-card">
+                <div class="label-shop">{{ p[6] or 'SmartBiz' }}</div>
+                <div class="label-name">{{ p[1] }}</div>
+                <div class="label-price">Rs. {{ '%.2f'|format(p[5]|float) }}</div>
+
+                {% if p[3] %}
+                <svg class="barcode-svg" id="bc_{{ p[0] }}_{{ copy }}"></svg>
+                <div class="barcode-text">{{ p[3] }}</div>
+                {% else %}
+                <div class="no-barcode">No barcode</div>
+                {% endif %}
+
+                {% if p[2] %}
+                <div class="label-sku">SKU: {{ p[2] }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty">
+        <div class="empty-icon">🏷️</div>
+        <strong>No products found</strong>
+        <br><br>
+        Change the filter or add products to see results.
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- JsBarcode library for barcode rendering -->
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const svgs = document.querySelectorAll('.barcode-svg');
+        svgs.forEach(function(svg) {
+            const barcode = svg.parentElement
+                .querySelector('.barcode-text')?.textContent?.trim();
+            if (!barcode) return;
+
+            try {
+                JsBarcode(svg, barcode, {
+                    format: 'CODE128',
+                    width: 1.5,
+                    height: 40,
+                    displayValue: false,
+                    margin: 0,
+                    background: '#ffffff',
+                    lineColor: '#000000'
+                });
+            } catch (e) {
+                console.warn('Barcode error:', barcode, e);
+                svg.outerHTML = '<div class="no-barcode">Invalid barcode</div>';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

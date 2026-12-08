@@ -1,0 +1,25 @@
+/* SmartBiz Phase 2 - shared premium dark violet theme */
+:root{color-scheme:dark;--sb-bg:#090b16;--sb-panel:#111529;--sb-panel2:#171d35;--sb-border:rgba(164,145,255,.18);--sb-text:#edf0ff;--sb-muted:#9ba4c4;--sb-purple:#8b5cf6;--sb-violet:#a78bfa;--sb-cyan:#55d6e8;--sb-danger:#fb7185;--sb-green:#34d399;}
+html,body{background:radial-gradient(ellipse at 12% 0%,rgba(103,80,220,.15),transparent 38%),var(--sb-bg)!important;color:var(--sb-text)!important;font-family:Inter,Segoe UI,Arial,sans-serif!important;}
+body *{box-sizing:border-box}
+.sidebar{background:linear-gradient(180deg,#11152a,#0c1020)!important;border-right:1px solid var(--sb-border)!important;box-shadow:12px 0 36px #0005!important;color:var(--sb-text)!important}
+.sidebar a,.sidebar .nav-link{color:#b9c0dc!important;border-radius:9px!important;transition:.2s ease}
+.sidebar a:hover,.sidebar .nav-link:hover,.sidebar a.active{background:linear-gradient(100deg,rgba(139,92,246,.24),rgba(85,214,232,.08))!important;color:#fff!important}
+.sidebar .logout{background:rgba(251,113,133,.14)!important;color:#ff9aaa!important;border:1px solid rgba(251,113,133,.22)!important}
+.main{color:var(--sb-text)!important}
+.topbar,.panel,.card,.stat,.controls,.table-container,.content-card,.modal-content,.summary-card{background:linear-gradient(145deg,rgba(23,29,53,.96),rgba(15,19,37,.98))!important;color:var(--sb-text)!important;border:1px solid var(--sb-border)!important;border-radius:15px!important;box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)!important}
+.topbar h1,.panel h2,.panel h3,.controls h2,.main h1,.main h2,.main h3{color:#f2f0ff!important}
+.topbar small,.muted,.stat .label,.field label{color:var(--sb-muted)!important}
+.field input,.field select,.field textarea,input,select,textarea{background:#0b1022!important;color:#f1f2ff!important;border:1px solid rgba(164,145,255,.23)!important;border-radius:9px!important}
+.field input:focus,.field select:focus,input:focus,select:focus,textarea:focus{border-color:var(--sb-violet)!important;box-shadow:0 0 0 3px rgba(139,92,246,.16)!important;outline:none!important}
+input::placeholder,textarea::placeholder{color:#697394!important}
+.btn-primary,.btn-primary:hover,button[type=submit],.primary-btn{background:linear-gradient(110deg,#7048df,#9367f7)!important;color:white!important;border:1px solid rgba(196,181,253,.2)!important;box-shadow:0 6px 18px rgba(112,72,223,.2)!important}
+.btn-secondary,.btn-secondary:hover{background:#222943!important;color:#dce1ff!important;border:1px solid var(--sb-border)!important}
+.btn-danger,.delete-btn{background:rgba(251,113,133,.15)!important;color:#ff9aaa!important;border:1px solid rgba(251,113,133,.2)!important}
+table{color:#e9ecff!important;border-collapse:collapse!important}thead th{background:#1b2240!important;color:#c9c0ff!important;border-bottom:1px solid var(--sb-border)!important}tbody tr{background:rgba(13,18,36,.55)!important}tbody tr:nth-child(even){background:rgba(25,31,57,.55)!important}td,th{border-color:rgba(164,145,255,.12)!important}tbody tr:hover{background:rgba(117,87,220,.12)!important}
+hr,.divider{border-color:var(--sb-border)!important}.tabs{background:#0b1022!important;border:1px solid var(--sb-border)!important;border-radius:10px!important}.tab{color:#aeb7d8!important}.tab.active{background:linear-gradient(110deg,#7048df,#9367f7)!important;color:white!important}
+.alert-banner,.product-info{background:rgba(139,92,246,.12)!important;color:#ddd6fe!important;border:1px solid var(--sb-border)!important}.alert-banner .text,.product-info strong{color:#e9ddff!important}
+.badge,.status{border-radius:20px!important}.table-wrap{border:1px solid var(--sb-border)!important;border-radius:12px!important;overflow-x:auto!important}
+@media(max-width:900px){.main{margin-left:0!important;padding:14px!important}.layout{grid-template-columns:1fr!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr!important}.form-grid{grid-template-columns:1fr!important}.topbar{gap:10px;flex-wrap:wrap}.main{padding:10px!important}}
+@media print{html,body{background:white!important;color:#111!important}.sidebar,.topbar,.controls,.no-print{display:none!important}.main{margin:0!important;padding:0!important}}

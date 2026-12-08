@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Expenses</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #202b43; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; padding: 20px 12px; overflow-y: auto; }
+        .sidebar h2 { text-align: center; margin-bottom: 22px; font-size: 22px; }
+        .sidebar a { display: block; padding: 11px 14px; color: #d1d5db; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 3px; }
+        .sidebar a:hover { background: #374151; color: white; }
+        .sidebar a.active { background: #2563eb; color: white; }
+        .sidebar .logout { background: #dc2626; color: white; text-align: center; margin-top: 20px; }
+
+        .main { margin-left: 220px; padding: 20px; }
+        .topbar { background: white; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 8px #0000000a; }
+        .topbar h1 { font-size: 20px; color: #1f2937; }
+
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; border-left: 4px solid #dc2626; }
+        .stat.today { border-left-color: #f59e0b; }
+        .stat.month { border-left-color: #7c3aed; }
+        .stat.year { border-left-color: #2563eb; }
+        .stat .label { font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+        .stat .value { font-size: 20px; font-weight: 700; color: #dc2626; }
+        .stat.today .value { color: #d97706; }
+        .stat.month .value { color: #7c3aed; }
+        .stat.year .value { color: #2563eb; }
+
+        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; margin-bottom: 18px; }
+        .panel h3 { font-size: 15px; margin-bottom: 14px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .form-grid .span-2 { grid-column: span 2; }
+        .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #4b5563; }
+        .field input, .field select { width: 100%; padding: 10px 11px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 13px; background: white; outline: none; }
+        .field input:focus, .field select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15; }
+
+        .btn { padding: 11px 18px; border: none; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-secondary { background: #edf0f7; color: #34405a; }
+        .btn-danger { background: #fee2e2; color: #991b1b; }
+
+        .year-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; border-bottom: 2px solid #f1f4f9; }
+        .year-tab { padding: 9px 16px; cursor: pointer; font-size: 13px; font-weight: 700; color: #6b7280; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+        .year-tab:hover { color: #2563eb; }
+        .year-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+        .filter-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: end; }
+        .filter-row .field { margin: 0; }
+        .filter-row input, .filter-row select { padding: 9px 12px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 13px; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #edf0f5; font-size: 13px; }
+        th { background: #f8f9fc; color: #65718a; font-size: 11px; text-transform: uppercase; }
+        tbody tr:hover { background: #fafbfd; }
+        .amount { color: #dc2626; font-weight: 700; }
+        .category-badge { padding: 4px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; background: #ede9fe; color: #6d28d9; }
+        .empty { text-align: center; padding: 40px; color: #9ca3af; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid .span-2 { grid-column: auto; }
+        }
+        @media (max-width: 600px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 12px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>SmartBiz</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/businesses">Businesses</a>
+    <a href="/users">Users & Staff</a>
+    <a href="/products">Products & Inventory</a>
+    <a href="/stock">📦 Stock Overview</a>
+    <a href="/stock-alert">⚠️ Stock Alerts</a>
+    <a href="/sales">Sales</a>
+    <a href="/ledger">📒 Customer Ledger</a>
+    <a href="/supplier-ledger">🏭 Supplier Ledger</a>
+    <a href="/purchases">Purchases</a>
+    <a href="/expenses" class="active">Expenses</a>
+    <a href="/reports">Reports</a>
+    <a href="/profit-loss">📈 Profit/Loss</a>
+    <a href="/daily-summary">📅 Daily Summary</a>
+    <a href="/refund">↩️ Refund</a>
+    <a href="/barcode-print">🏷️ Barcode Print</a>
+    <a href="/audit-log">📋 Audit Log</a>
+    <a href="/backup">💾 Backup</a>
+    <a href="/subscriptions">Subscriptions</a>
+    <a href="/settings">Settings</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div><h1>Expenses</h1></div>
+        <div><strong>{{ full_name or 'User' }}</strong></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="label">Total</div>
+            <div class="value">Rs. {{ '%.0f'|format(total_expenses|float or 0) }}</div>
+        </div>
+        <div class="stat today">
+            <div class="label">Today</div>
+            <div class="value">Rs. {{ '%.0f'|format(today_expenses|float or 0) }}</div>
+        </div>
+        <div class="stat month">
+            <div class="label">This Month</div>
+            <div class="value">Rs. {{ '%.0f'|format(month_expenses|float or 0) }}</div>
+        </div>
+        <div class="stat year">
+            <div class="label">This Year</div>
+            <div class="value">Rs. {{ '%.0f'|format(year_expenses|float or 0) }}</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>➕ Add Expense</h3>
+        <form method="post" action="/expenses">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Business *</label>
+                    <select name="business_id" required>
+                        <option value="">Select</option>
+                        {% for b in businesses %}
+                        <option value="{{ b[0] }}">{{ b[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Category *</label>
+                    <select name="category" required>
+                        <option value="">Select</option>
+                        <option>Rent</option>
+                        <option>Utilities</option>
+                        <option>Salary</option>
+                        <option>Transport</option>
+                        <option>Internet</option>
+                        <option>Maintenance</option>
+                        <option>Marketing</option>
+                        <option>Office Supplies</option>
+                        <option>Tea / Refreshment</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Amount (Rs.) *</label>
+                    <input type="number" name="amount" min="0.01" step="0.01" required>
+                </div>
+                <div class="field">
+                    <label>Date *</label>
+                    <input type="date" name="expense_date" value="{{ today }}" required>
+                </div>
+                <div class="field span-2">
+                    <label>Description</label>
+                    <input name="description" maxlength="255" placeholder="Optional">
+                </div>
+            </div>
+            <div style="margin-top:16px;">
+                <button class="btn btn-primary" type="submit">+ Save Expense</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>📅 History</h3>
+
+        <div class="year-tabs">
+            <a href="/expenses?year=" class="year-tab {% if not year_filter %}active{% endif %}">All</a>
+            {% for y in available_years %}
+            <a href="/expenses?year={{ y }}" class="year-tab {% if year_filter == y|string %}active{% endif %}">{{ y }}</a>
+            {% endfor %}
+        </div>
+
+        <form method="get" class="filter-row">
+            <div class="field">
+                <label>Search</label>
+                <input name="search" value="{{ search }}" placeholder="Category or description">
+            </div>
+            <div class="field">
+                <label>Month</label>
+                <select name="month">
+                    <option value="">All Months</option>
+                    <option value="1" {% if month_filter=='1' %}selected{% endif %}>January</option>
+                    <option value="2" {% if month_filter=='2' %}selected{% endif %}>February</option>
+                    <option value="3" {% if month_filter=='3' %}selected{% endif %}>March</option>
+                    <option value="4" {% if month_filter=='4' %}selected{% endif %}>April</option>
+                    <option value="5" {% if month_filter=='5' %}selected{% endif %}>May</option>
+                    <option value="6" {% if month_filter=='6' %}selected{% endif %}>June</option>
+                    <option value="7" {% if month_filter=='7' %}selected{% endif %}>July</option>
+                    <option value="8" {% if month_filter=='8' %}selected{% endif %}>August</option>
+                    <option value="9" {% if month_filter=='9' %}selected{% endif %}>September</option>
+                    <option value="10" {% if month_filter=='10' %}selected{% endif %}>October</option>
+                    <option value="11" {% if month_filter=='11' %}selected{% endif %}>November</option>
+                    <option value="12" {% if month_filter=='12' %}selected{% endif %}>December</option>
+                </select>
+            </div>
+            <input type="hidden" name="year" value="{{ year_filter }}">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" href="/expenses">Reset</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Business</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td>#{{ e[0] }}</td>
+                        <td>{{ e[1] }}</td>
+                        <td><span class="category-badge">{{ e[2] }}</span></td>
+                        <td>{{ e[3] or '-' }}</td>
+                        <td class="amount">Rs. {{ '%.2f'|format(e[4] or 0) }}</td>
+                        <td>{{ e[5] }}</td>
+                        <td>
+                            <form method="post" action="/expenses/delete/{{ e[0] }}" onsubmit="return confirm('Delete?');">
+                                <button class="btn btn-danger" style="padding:6px 10px;font-size:11px;" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty">No expenses found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if expenses %}
+        <div style="text-align:right;padding:14px;font-size:15px;font-weight:700;color:#dc2626;border-top:2px solid #f1f4f9;margin-top:12px;">
+            Filtered Total: Rs. {{ '%.2f'|format(filtered_total|float or 0) }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

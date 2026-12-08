@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Profit & Loss</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb;
+               color: #1f2937; padding: 24px; }
+
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        .sub { color: #6b7280; margin-bottom: 20px; font-size: 13px; }
+
+        /* FILTER */
+        .filter-panel {
+            background: white; border-radius: 12px; padding: 18px 22px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .filter-row {
+            display: flex; gap: 12px; align-items: end;
+            flex-wrap: wrap;
+        }
+        .field label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: #4b5563; margin-bottom: 6px;
+        }
+        .field input, .field select {
+            padding: 10px 13px; border: 1px solid #d1d9e6;
+            border-radius: 8px; font-size: 13px; outline: none;
+            background: white;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb1a;
+        }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #edf0f7; color: #34405a; }
+        .btn-secondary:hover { background: #dde3ef; }
+        .btn-print { background: #16a34a; color: white; }
+        .btn-print:hover { background: #15803d; }
+
+        /* HEADLINE CARD */
+        .headline {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white; padding: 30px;
+            border-radius: 16px; margin-bottom: 20px;
+            box-shadow: 0 8px 24px #16a34a33;
+        }
+        .headline.loss {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 8px 24px #dc262633;
+        }
+        .headline .label {
+            font-size: 12px; text-transform: uppercase;
+            letter-spacing: 1px; opacity: 0.9;
+            margin-bottom: 8px; font-weight: 700;
+        }
+        .headline .value {
+            font-size: 42px; font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .headline .sub {
+            font-size: 13px; opacity: 0.85;
+            margin-top: 8px;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 20px;
+        }
+        .stat {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 12px #0000000a;
+            border-left: 4px solid #2563eb;
+        }
+        .stat.green { border-left-color: #16a34a; }
+        .stat.orange { border-left-color: #f59e0b; }
+        .stat.red { border-left-color: #dc2626; }
+        .stat.purple { border-left-color: #7c3aed; }
+        .stat .label {
+            font-size: 11px; color: #6b7280;
+            text-transform: uppercase; font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .stat .value { font-size: 22px; font-weight: 700; }
+        .stat.green .value { color: #16a34a; }
+        .stat.orange .value { color: #d97706; }
+        .stat.red .value { color: #dc2626; }
+        .stat.purple .value { color: #7c3aed; }
+
+        /* PANEL */
+        .panel {
+            background: white; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .panel h2 { font-size: 17px; margin-bottom: 16px; }
+
+        /* TABLE */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left; padding: 12px 10px;
+            border-bottom: 1px solid #edf0f5; font-size: 13px;
+        }
+        th {
+            background: #f8f9fc; color: #65718a; font-size: 11px;
+            text-transform: uppercase; font-weight: 700;
+        }
+        tbody tr:hover { background: #fafbfd; }
+
+        .amount-green { color: #16a34a; font-weight: 700; }
+        .amount-red { color: #dc2626; font-weight: 700; }
+
+        .margin-badge {
+            display: inline-block; padding: 4px 10px;
+            border-radius: 12px; font-size: 12px; font-weight: 700;
+        }
+        .margin-badge.high { background: #dcfce7; color: #166534; }
+        .margin-badge.medium { background: #fef3c7; color: #92400e; }
+        .margin-badge.low { background: #fee2e2; color: #991b1b; }
+
+        .empty {
+            text-align: center; padding: 40px;
+            color: #9ca3af; font-size: 13px;
+        }
+
+        /* PRINT */
+        @media print {
+            body { background: white; padding: 15px; }
+            .filter-panel, .btn, .sub { display: none !important; }
+            .panel, .headline { box-shadow: none; }
+        }
+
+        @media (max-width: 900px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .filter-row { flex-direction: column; align-items: stretch; }
+        }
+        @media (max-width: 500px) {
+            .stats { grid-template-columns: 1fr; }
+            .headline .value { font-size: 30px; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<h1>📈 Profit & Loss Report</h1>
+<p class="sub">Business revenue, costs, and profit overview</p>
+
+<!-- FILTER -->
+<div class="filter-panel">
+    <form method="get" class="filter-row">
+        <div class="field">
+            <label>Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="field">
+            <label>End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="field">
+            <label>Business</label>
+            <select name="business_id">
+                <option value="">All Businesses</option>
+                {% for b in businesses %}
+                <option value="{{ b[0] }}"
+                    {% if business_filter == b[0]|string %}selected{% endif %}>
+                    {{ b[1] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">
+            🔍 Generate Report
+        </button>
+        <a href="/profit-loss" class="btn btn-secondary">Reset</a>
+        <button type="button" class="btn btn-print"
+                onclick="window.print()">
+            🖨 Print
+        </button>
+    </form>
+</div>
+
+<!-- HEADLINE -->
+<div class="headline {% if net_profit|float < 0 %}loss{% endif %}">
+    <div class="label">
+        {% if net_profit|float >= 0 %}Net Profit{% else %}Net Loss{% endif %}
+    </div>
+    <div class="value">
+        Rs. {{ '%.2f'|format(net_profit|float) }}
+    </div>
+    <div class="sub">
+        {% if start_date and end_date %}
+            Period: {{ start_date }} to {{ end_date }}
+        {% else %}
+            All Time
+        {% endif %}
+        {% if business_name %} · {{ business_name }}{% endif %}
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stat green">
+        <div class="label">Net Sales (After Refunds)</div>
+        <div class="value">Rs. {{ '%.0f'|format(sales_total|float) }}</div>
+    </div>
+    <div class="stat purple">
+        <div class="label">Cost of Goods Sold</div>
+        <div class="value">Rs. {{ '%.0f'|format(cogs_total|float) }}</div>
+    </div>
+    <div class="stat orange">
+        <div class="label">Expenses</div>
+        <div class="value">Rs. {{ '%.0f'|format(expenses_total|float) }}</div>
+    </div>
+    <div class="stat red">
+        <div class="label">Gross Profit</div>
+        <div class="value">Rs. {{ '%.0f'|format(gross_profit|float) }}</div>
+    </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="panel">
+    <h2>📊 Financial Summary</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th style="text-align:right">Amount (Rs.)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Sales Revenue</strong></td>
+                    <td style="text-align:right" class="amount-green">
+                        {{ '%.2f'|format(sales_total|float) }}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Less: Cost of Goods Sold</td>
+                    <td style="text-align:right">
+                        ({{ '%.2f'|format(cogs_total|float) }})
+                    </td>
+                </tr>
+                <tr style="background:#f8fafc;font-weight:700;">
+                    <td>Gross Profit</td>
+                    <td style="text-align:right"
+                        class="{% if gross_profit|float >= 0 %}amount-green{% else %}amount-red{% endif %}">
+                        {{ '%.2f'|format(gross_profit|float) }}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Less: Operating Expenses</td>
+                    <td style="text-align:right">
+                        ({{ '%.2f'|format(expenses_total|float) }})
+                    </td>
+                </tr>
+                <tr style="background:#f0fdf4;font-weight:700;font-size:15px;">
+                    <td>Net Profit / (Loss)</td>
+                    <td style="text-align:right"
+                        class="{% if net_profit|float >= 0 %}amount-green{% else %}amount-red{% endif %}">
+                        {{ '%.2f'|format(net_profit|float) }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TOP PRODUCTS -->
+<div class="panel">
+    <h2>🏆 Top Profitable Products</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Qty Sold</th>
+                    <th>Revenue</th>
+                    <th>Cost</th>
+                    <th>Profit</th>
+                    <th>Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in top_products %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ p[0] }}</strong></td>
+                    <td>{{ p[1] or '-' }}</td>
+                    <td>{{ p[2] }}</td>
+                    <td class="amount-green">
+                        Rs. {{ '%.2f'|format(p[3]|float) }}
+                    </td>
+                    <td>Rs. {{ '%.2f'|format(p[4]|float) }}</td>
+                    <td class="{% if p[5]|float >= 0 %}amount-green{% else %}amount-red{% endif %}">
+                        Rs. {{ '%.2f'|format(p[5]|float) }}
+                    </td>
+                    <td>
+                        {% set margin = (p[5]|float / p[3]|float * 100) if p[3]|float > 0 else 0 %}
+                        <span class="margin-badge
+                            {% if margin >= 20 %}high
+                            {% elif margin >= 10 %}medium
+                            {% else %}low{% endif %}">
+                            {{ '%.1f'|format(margin) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        No sales in this period.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- BUSINESS COMPARISON -->
+<div class="panel">
+    <h2>🏢 Business-wise Profit</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Business</th>
+                    <th>Sales</th>
+                    <th>COGS</th>
+                    <th>Expenses</th>
+                    <th>Net Profit</th>
+                    <th>Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in by_business %}
+                <tr>
+                    <td><strong>{{ b[0] }}</strong></td>
+                    <td class="amount-green">
+                        Rs. {{ '%.2f'|format(b[1]|float) }}
+                    </td>
+                    <td>Rs. {{ '%.2f'|format(b[2]|float) }}</td>
+                    <td>Rs. {{ '%.2f'|format(b[3]|float) }}</td>
+                    <td class="{% if b[4]|float >= 0 %}amount-green{% else %}amount-red{% endif %}">
+                        Rs. {{ '%.2f'|format(b[4]|float) }}
+                    </td>
+                    <td>
+                        {% set m = (b[4]|float / b[1]|float * 100) if b[1]|float > 0 else 0 %}
+                        <span class="margin-badge
+                            {% if m >= 20 %}high
+                            {% elif m >= 10 %}medium
+                            {% else %}low{% endif %}">
+                            {{ '%.1f'|format(m) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">No data.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

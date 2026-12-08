@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18"><title>SmartBiz | Create Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(ellipse at 12% 10%,rgba(91,48,220,.22),transparent 38%),radial-gradient(ellipse at 90% 90%,rgba(70,36,170,.18),transparent 35%),#080b18;color:#f8f9ff;font-family:Inter,system-ui,sans-serif;padding:28px 16px;display:grid;place-items:center}
+    .card{width:min(100%,590px);padding:clamp(24px,5vw,42px);border:1px solid rgba(166,151,255,.18);border-radius:25px;background:linear-gradient(145deg,rgba(20,25,49,.97),rgba(12,16,34,.98));box-shadow:0 30px 90px #0008}
+    .brand{font-size:24px;font-weight:850;letter-spacing:-1px;margin-bottom:30px}.brand span{color:#a78bfa}.kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b9a4ff;margin-bottom:10px}h1{font-size:clamp(27px,5vw,34px);letter-spacing:-1.2px;margin-bottom:9px}.muted{font-size:13px;line-height:1.7;color:#9aa4bd;margin-bottom:25px}.error{padding:12px 14px;border-radius:12px;border:1px solid #f8717140;background:#7f1d1d30;color:#fca5a5;font-size:12px;margin-bottom:18px;line-height:1.5}
+    .section{font-size:11px;font-weight:800;color:#c4b5fd;letter-spacing:.8px;margin:22px 0 13px;padding-bottom:9px;border-bottom:1px solid #ffffff12}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:11px;font-weight:700;color:#d8dced;margin-bottom:8px}.required{color:#c4b5fd}input,select{width:100%;height:49px;border:1px solid #9da6c829;border-radius:12px;background:#080d20;color:#f8f9ff;padding:0 13px;font:500 13px Inter,system-ui;outline:none;min-width:0}input::placeholder{color:#68728d}input:focus,select:focus{border-color:#9065ff;box-shadow:0 0 0 4px #7c3aed24}select option{background:#10152a}.submit{width:100%;height:52px;margin-top:24px;border:0;border-radius:13px;background:linear-gradient(100deg,#6735e8,#8b43f4);color:white;font:750 13px Inter;cursor:pointer;box-shadow:0 12px 30px #683adc4d}.back{display:block;text-align:center;margin-top:20px;color:#bca8ff;text-decoration:none;font-size:12px}.hint{font-size:10px;color:#818ba5;margin-top:7px;line-height:1.5}
+    @media(max-width:520px){body{padding:14px 10px;align-items:start}.card{padding:25px 19px;border-radius:20px}.grid{grid-template-columns:1fr;gap:13px}.field.full{grid-column:auto}.brand{margin-bottom:24px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Smart<span>Biz</span></div><div class="kicker">START YOUR BUSINESS WORKSPACE</div>
+    <h1>Create your SmartBiz account</h1><p class="muted">Register your details and business. Each registration creates one separate business workspace.</p>
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    <form method="POST" action="{{ url_for('sign_up') }}" autocomplete="on">
+      <div class="section">OWNER ACCOUNT</div><div class="grid">
+        <div class="field"><label for="full_name">Full name <span class="required">*</span></label><input id="full_name" name="full_name" type="text" placeholder="Your full name" autocomplete="name" required></div>
+        <div class="field"><label for="username">Username <span class="required">*</span></label><input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="none" required></div>
+        <div class="field full"><label for="email">Email address <span class="required">*</span></label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required><p class="hint">Required for password recovery. Use an email address you can access.</p></div>
+      </div>
+      <div class="section">BUSINESS DETAILS</div><div class="grid">
+        <div class="field"><label for="business_name">Business name <span class="required">*</span></label><input id="business_name" name="business_name" type="text" placeholder="Your business name" required></div>
+        <div class="field"><label for="business_type">Business type</label><select id="business_type" name="business_type"><option value="">Select business type</option><option>Grocery Store</option><option>Pharmacy</option><option>Restaurant</option><option>Hotel</option><option>Garments</option><option>Mobile Shop</option><option>Cosmetics</option><option>Hardware</option><option>Other</option></select></div>
+        <div class="field full"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" placeholder="Optional phone number" autocomplete="tel"></div>
+      </div>
+      <div class="section">SECURE YOUR ACCOUNT</div><div class="grid">
+        <div class="field"><label for="password">Password <span class="required">*</span></label><input id="password" name="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password" required></div>
+        <div class="field"><label for="confirm_password">Confirm password <span class="required">*</span></label><input id="confirm_password" name="confirm_password" type="password" minlength="8" placeholder="Repeat password" autocomplete="new-password" required></div>
+      </div>
+      <button class="submit" type="submit">Create Business Account&nbsp; →</button>
+    </form>
+    <a class="back" href="{{ url_for('login') }}">Already have an account? Sign in</a>
+  </main>
+</body>
+</html>

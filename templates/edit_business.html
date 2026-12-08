@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Edit Business</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif;
+               background: #f4f6fb; color: #1f2937; padding: 24px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .panel {
+            background: white; border-radius: 14px; padding: 30px;
+            box-shadow: 0 2px 12px #0000000a;
+        }
+
+        .panel h1 {
+            font-size: 24px; margin-bottom: 8px; color: #1f2937;
+        }
+        .panel .sub {
+            color: #6b7280; font-size: 13px; margin-bottom: 24px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        .grid .span-2 { grid-column: span 2; }
+
+        .field label {
+            display: block; font-size: 13px; font-weight: 700;
+            color: #4b5563; margin-bottom: 7px;
+        }
+        .field label span { color: #dc2626; }
+        .field input, .field select {
+            width: 100%; padding: 12px; border: 1px solid #dce2ed;
+            border-radius: 8px; background: #fff; font-size: 14px;
+            outline: none;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15;
+        }
+        .field .hint {
+            font-size: 11px; color: #9ca3af; margin-top: 5px;
+        }
+
+        .form-actions {
+            display: flex; gap: 10px; margin-top: 26px;
+        }
+        .btn {
+            display: inline-block; text-decoration: none; border: 0;
+            border-radius: 8px; padding: 12px 22px; cursor: pointer;
+            font-size: 13px; font-weight: 700;
+            text-align: center;
+        }
+        .primary { background: #2563eb; color: #fff; }
+        .primary:hover { background: #1d4ed8; }
+        .secondary { background: #edf0f7; color: #34405a; }
+        .secondary:hover { background: #dde3ef; }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .grid .span-2 { grid-column: auto; }
+            .form-actions { flex-direction: column; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <section class="panel">
+        <h1>✏️ Edit Business</h1>
+        <p class="sub">Update business information</p>
+
+        <form action="/businesses/edit/{{ business[0] }}" method="POST">
+            <div class="grid">
+
+                <div class="field span-2">
+                    <label>Business Name <span>*</span></label>
+                    <input type="text" name="business_name"
+                           value="{{ business[1] }}" required maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>Owner Name <span>*</span></label>
+                    <input type="text" name="owner_name"
+                           value="{{ business[2] }}" required maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>Business Type <span>*</span></label>
+                    <select name="business_type" required>
+                        <option value="">Select type</option>
+                        <option {% if business[3]=='Grocery' %}selected{% endif %}>Grocery</option>
+                        <option {% if business[3]=='Pharmacy' %}selected{% endif %}>Pharmacy</option>
+                        <option {% if business[3]=='Restaurant' %}selected{% endif %}>Restaurant</option>
+                        <option {% if business[3]=='Hotel' %}selected{% endif %}>Hotel</option>
+                        <option {% if business[3]=='Garments' %}selected{% endif %}>Garments</option>
+                        <option {% if business[3]=='Mobile Shop' %}selected{% endif %}>Mobile Shop</option>
+                        <option {% if business[3]=='Cosmetics' %}selected{% endif %}>Cosmetics</option>
+                        <option {% if business[3]=='Hardware' %}selected{% endif %}>Hardware</option>
+                        <option {% if business[3]=='Electronics' %}selected{% endif %}>Electronics</option>
+                        <option {% if business[3]=='General Store' %}selected{% endif %}>General Store</option>
+                        <option {% if business[3]=='Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="text" name="phone"
+                           value="{{ business[4] or '' }}" maxlength="30"
+                           placeholder="03XX-XXXXXXX">
+                </div>
+
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" name="email"
+                           value="{{ business[5] or '' }}" maxlength="150"
+                           placeholder="business@example.com">
+                </div>
+
+                <div class="field span-2">
+                    <label>Business ID</label>
+                    <input type="text" value="#{{ business[0] }}" readonly
+                           style="background:#f3f4f6;cursor:not-allowed;">
+                    <div class="hint">The business ID cannot be changed.</div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">
+                    💾 Save Changes
+                </button>
+                <a href="/businesses" class="btn secondary">
+                    ← Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+</body>
+</html>

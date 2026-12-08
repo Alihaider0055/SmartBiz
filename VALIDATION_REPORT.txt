@@ -1,0 +1,28 @@
+SMARTBIZ PACKAGE VALIDATION REPORT
+==================================
+
+Checks completed in the packaging workspace:
+- Python syntax compilation: PASS for smartBiz.py, db.py, customers.py,
+  create_super_admin.py and scripts/*.py.
+- Jinja template parsing: PASS for all 41 HTML templates.
+- Destructive schema scan: no DROP TABLE or TRUNCATE statements in the
+  supplied schema/migration scripts.
+- Account licensing: machine-bound localhost license references removed;
+  license state is linked to business_id in PostgreSQL.
+- Role boundary: Super Admin route allowlist excludes Business Owner staff
+  management and operational modules.
+- Tenant detail reads: sale, receipt and purchase detail endpoints are scoped
+  by the authenticated business_id; their child rows are joined through the
+  tenant-owned parent record.
+- Destructive business/user/product actions use POST and the global CSRF check.
+- Backup utilities and setup/recovery instructions are included.
+
+Not verified in this workspace:
+- Live PostgreSQL migration or data integrity, because no PostgreSQL server or
+  pg_dump/pg_restore client is available here.
+- Browser-based end-to-end workflows and actual backup/restore execution.
+- Email delivery, hosting, HTTPS, off-site storage credentials or payment
+  gateway integration.
+
+Do not treat static checks as proof of production readiness. Follow README.txt
+and DEPLOYMENT_BACKUP_GUIDE.md, then run database and end-to-end tests locally.

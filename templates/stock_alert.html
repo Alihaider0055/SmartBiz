@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Stock Alerts</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb;
+               color: #1f2937; padding: 24px; }
+
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        .sub { color: #6b7280; margin-bottom: 20px; font-size: 13px; }
+
+        /* STATS */
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 24px;
+        }
+        .stat {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 12px #0000000a;
+            border-left: 4px solid #2563eb;
+        }
+        .stat.red { border-left-color: #dc2626; }
+        .stat.orange { border-left-color: #f59e0b; }
+        .stat.green { border-left-color: #16a34a; }
+        .stat .label {
+            font-size: 11px; color: #6b7280;
+            text-transform: uppercase; font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .stat .value { font-size: 26px; font-weight: 700; }
+        .stat.red .value { color: #dc2626; }
+        .stat.orange .value { color: #d97706; }
+        .stat.green .value { color: #16a34a; }
+
+        /* PANEL */
+        .panel {
+            background: white; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .panel h2 {
+            font-size: 18px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* TABLE */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left; padding: 13px 11px;
+            border-bottom: 1px solid #edf0f5; font-size: 13px;
+        }
+        th {
+            background: #f8f9fc; color: #65718a; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.4px;
+            font-weight: 700;
+        }
+        tbody tr:hover { background: #fafbfd; }
+
+        .stock-badge {
+            display: inline-block; padding: 5px 11px;
+            border-radius: 12px; font-size: 12px;
+            font-weight: 700;
+        }
+        .stock-badge.out {
+            background: #fee2e2; color: #991b1b;
+        }
+        .stock-badge.low {
+            background: #fef3c7; color: #92400e;
+        }
+        .stock-badge.ok {
+            background: #dcfce7; color: #166534;
+        }
+
+        .btn-add-stock {
+            background: #2563eb; color: white;
+            padding: 6px 12px; border-radius: 6px;
+            text-decoration: none; font-size: 11px;
+            font-weight: 700; cursor: pointer;
+            border: none; display: inline-block;
+        }
+        .btn-add-stock:hover { background: #1d4ed8; }
+
+        .empty {
+            text-align: center; padding: 40px 20px;
+            color: #9ca3af; font-size: 13px;
+        }
+        .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+        @media (max-width: 900px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<h1>⚠️ Stock Alerts</h1>
+<p class="sub">Low-stock products that need restocking</p>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stat red">
+        <div class="label">Out of Stock</div>
+        <div class="value">{{ out_count }}</div>
+    </div>
+    <div class="stat orange">
+        <div class="label">Low Stock</div>
+        <div class="value">{{ low_count }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Total Products</div>
+        <div class="value">{{ total_products }}</div>
+    </div>
+    <div class="stat green">
+        <div class="label">Healthy Stock</div>
+        <div class="value">{{ healthy_count }}</div>
+    </div>
+</div>
+
+<!-- OUT OF STOCK -->
+{% if out_of_stock %}
+<div class="panel">
+    <h2>🔴 Out of Stock</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Barcode</th>
+                    <th>Stock</th>
+                    <th>Min Level</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in out_of_stock %}
+                <tr>
+                    <td><strong>{{ p[1] }}</strong></td>
+                    <td>{{ p[2] or '-' }}</td>
+                    <td>{{ p[3] or '-' }}</td>
+                    <td><span class="stock-badge out">{{ p[4] }}</span></td>
+                    <td>{{ p[5] }}</td>
+                    <td>
+                        <a class="btn-add-stock"
+                           href="/products/add-stock?product_id={{ p[0] }}">
+                            + Add Stock
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- LOW STOCK -->
+{% if low_stock %}
+<div class="panel">
+    <h2>🟡 Low Stock</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Barcode</th>
+                    <th>Stock</th>
+                    <th>Min Level</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in low_stock %}
+                <tr>
+                    <td><strong>{{ p[1] }}</strong></td>
+                    <td>{{ p[2] or '-' }}</td>
+                    <td>{{ p[3] or '-' }}</td>
+                    <td><span class="stock-badge low">{{ p[4] }}</span></td>
+                    <td>{{ p[5] }}</td>
+                    <td>
+                        <a class="btn-add-stock"
+                           href="/products/add-stock?product_id={{ p[0] }}">
+                            + Add Stock
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- NO ALERTS -->
+{% if not out_of_stock and not low_stock %}
+<div class="panel">
+    <div class="empty">
+        <div class="empty-icon">✅</div>
+        <strong style="font-size: 16px;">All Stock Healthy!</strong>
+        <br><br>
+        There are no low-stock products right now.
+    </div>
+</div>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+SmartBiz source update notes
+
+See UPDATE_README_ENGLISH.md for the full list of source changes, required database migration, test boundaries, and security notes.
+
+Before starting the application, run:
+database/smartbiz_finance_payroll_migration.sql
+
+Python syntax and Jinja template parsing passed. Runtime testing against the user's PostgreSQL database is still required. The exact Users & Staff HTTP 500 cannot be confirmed without the server traceback and live database schema.

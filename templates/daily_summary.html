@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Daily Summary</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb;
+               color: #1f2937; padding: 24px; }
+
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        .sub { color: #6b7280; margin-bottom: 20px; font-size: 13px; }
+
+        /* DATE FILTER */
+        .filter-panel {
+            background: white; border-radius: 12px; padding: 18px 22px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .filter-row {
+            display: flex; gap: 12px; align-items: end;
+            flex-wrap: wrap;
+        }
+        .field label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: #4b5563; margin-bottom: 6px;
+        }
+        .field input, .field select {
+            padding: 10px 13px; border: 1px solid #d1d9e6;
+            border-radius: 8px; font-size: 13px; outline: none;
+            background: white;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb1a;
+        }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #edf0f7; color: #34405a; }
+        .btn-secondary:hover { background: #dde3ef; }
+        .btn-print { background: #16a34a; color: white; }
+        .btn-print:hover { background: #15803d; }
+
+        /* DATE SHOW */
+        .date-badge {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white; padding: 14px 22px;
+            border-radius: 12px; font-size: 16px;
+            font-weight: 700; margin-bottom: 20px;
+            display: inline-block;
+            box-shadow: 0 4px 14px #2563eb33;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 20px;
+        }
+        .stat {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 12px #0000000a;
+            border-left: 4px solid #2563eb;
+        }
+        .stat.green { border-left-color: #16a34a; }
+        .stat.orange { border-left-color: #f59e0b; }
+        .stat.red { border-left-color: #dc2626; }
+        .stat.purple { border-left-color: #7c3aed; }
+        .stat .label {
+            font-size: 11px; color: #6b7280;
+            text-transform: uppercase; font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .stat .value { font-size: 22px; font-weight: 700; }
+        .stat.green .value { color: #16a34a; }
+        .stat.orange .value { color: #d97706; }
+        .stat.red .value { color: #dc2626; }
+        .stat.purple .value { color: #7c3aed; }
+        .stat .sub {
+            font-size: 11px; color: #9ca3af; margin-top: 6px;
+        }
+
+        /* PANEL */
+        .panel {
+            background: white; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 12px #0000000a; margin-bottom: 20px;
+        }
+        .panel h2 { font-size: 17px; margin-bottom: 16px; }
+
+        /* TABLE */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left; padding: 12px 10px;
+            border-bottom: 1px solid #edf0f5; font-size: 13px;
+        }
+        th {
+            background: #f8f9fc; color: #65718a; font-size: 11px;
+            text-transform: uppercase; font-weight: 700;
+        }
+        tbody tr:hover { background: #fafbfd; }
+
+        .amount-green { color: #16a34a; font-weight: 700; }
+        .amount-red { color: #dc2626; font-weight: 700; }
+        .time { color: #6b7280; font-size: 12px; }
+
+        .empty {
+            text-align: center; padding: 40px;
+            color: #9ca3af; font-size: 13px;
+        }
+
+        /* PRINT */
+        @media print {
+            body { background: white; padding: 15px; }
+            .filter-panel, .btn, .sub { display: none !important; }
+            .panel { box-shadow: none; border: 1px solid #ddd; }
+        }
+
+        @media (max-width: 900px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 500px) {
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<h1>📊 Daily Summary</h1>
+<p class="sub">Daily overview of sales, purchases, expenses, and profit</p>
+
+<!-- DATE FILTER -->
+<div class="filter-panel">
+    <form method="get" class="filter-row">
+        <div class="field">
+            <label>Date</label>
+            <input type="date" name="date"
+                   value="{{ selected_date or today }}">
+        </div>
+        <div class="field">
+            <label>Business</label>
+            <select name="business_id">
+                <option value="">All Businesses</option>
+                {% for b in businesses %}
+                <option value="{{ b[0] }}"
+                    {% if business_filter == b[0]|string %}selected{% endif %}>
+                    {{ b[1] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">
+            🔍 Show Summary
+        </button>
+        <a href="/daily-summary" class="btn btn-secondary">Today</a>
+        <button type="button" class="btn btn-print"
+                onclick="window.print()">
+            🖨 Print
+        </button>
+    </form>
+</div>
+
+<!-- DATE BADGE -->
+<div class="date-badge">
+    📅 {{ selected_date or today }}
+    {% if business_name %} · {{ business_name }}{% endif %}
+</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stat green">
+        <div class="label">Net Sales (After Refunds)</div>
+        <div class="value">Rs. {{ '%.0f'|format(sales_total|float) }}</div>
+        <div class="sub">{{ sales_count }} invoices</div>
+    </div>
+    <div class="stat orange">
+        <div class="label">Purchases</div>
+        <div class="value">Rs. {{ '%.0f'|format(purchases_total|float) }}</div>
+        <div class="sub">{{ purchases_count }} orders</div>
+    </div>
+    <div class="stat red">
+        <div class="label">Expenses</div>
+        <div class="value">Rs. {{ '%.0f'|format(expenses_total|float) }}</div>
+        <div class="sub">{{ expenses_count }} entries</div>
+    </div>
+    <div class="stat purple">
+        <div class="label">Net Profit</div>
+        <div class="value">Rs. {{ '%.0f'|format(net_profit|float) }}</div>
+        <div class="sub">Sales − Purchases − Expenses</div>
+    </div>
+</div>
+
+<!-- SALES TODAY -->
+<div class="panel">
+    <h2>💰 Sales Today</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>Business</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Due</th>
+                    <th>Payment</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sales %}
+                <tr>
+                    <td><strong>INV-{{ '%06d'|format(s[0]) }}</strong></td>
+                    <td>{{ s[1] or 'Walk-in' }}</td>
+                    <td>{{ s[2] }}</td>
+                    <td class="amount-green">
+                        Rs. {{ '%.2f'|format(s[3]|float) }}
+                    </td>
+                    <td>Rs. {{ '%.2f'|format(s[4]|float) }}</td>
+                    <td class="amount-red">
+                        Rs. {{ '%.2f'|format(s[5]|float) }}
+                    </td>
+                    <td>{{ s[6]|upper }}</td>
+                    <td class="time">{{ s[7] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        No sales today.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PURCHASES TODAY -->
+<div class="panel">
+    <h2>🚚 Purchases Today</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Supplier</th>
+                    <th>Business</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in purchases %}
+                <tr>
+                    <td>#{{ p[0] }}</td>
+                    <td>{{ p[1] or '-' }}</td>
+                    <td>{{ p[2] }}</td>
+                    <td class="amount-red">
+                        Rs. {{ '%.2f'|format(p[3]|float) }}
+                    </td>
+                    <td>{{ p[4]|upper }}</td>
+                    <td class="time">{{ p[5] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No purchases today.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- EXPENSES TODAY -->
+<div class="panel">
+    <h2>💸 Expenses Today</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Business</th>
+                    <th>Amount</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>#{{ e[0] }}</td>
+                    <td>{{ e[1] }}</td>
+                    <td>{{ e[2] or '-' }}</td>
+                    <td>{{ e[3] }}</td>
+                    <td class="amount-red">
+                        Rs. {{ '%.2f'|format(e[4]|float) }}
+                    </td>
+                    <td class="time">{{ e[5] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No expenses today.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

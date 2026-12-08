@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Sales</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #202b43; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; padding: 20px 12px; overflow-y: auto; }
+        .sidebar h2 { text-align: center; margin-bottom: 22px; font-size: 22px; }
+        .sidebar a { display: block; padding: 11px 14px; color: #d1d5db; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 3px; }
+        .sidebar a:hover { background: #374151; color: white; }
+        .sidebar a.active { background: #2563eb; color: white; }
+        .sidebar .logout { background: #dc2626; color: white; text-align: center; margin-top: 20px; }
+
+        .main { margin-left: 220px; padding: 20px; }
+
+        .topbar { background: white; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 8px #0000000a; }
+        .topbar h1 { font-size: 20px; color: #1f2937; }
+        .topbar small { color: #6b7280; font-size: 12px; }
+
+        .layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+
+        .panel { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; }
+        .panel h3 { font-size: 15px; margin-bottom: 14px; color: #1f2937; padding-bottom: 10px; border-bottom: 1px solid #eef1f6; }
+
+        .field { margin-bottom: 14px; position: relative; }
+        .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #4b5563; }
+        .field input, .field select { width: 100%; padding: 10px 11px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 14px; background: #f9fafb; outline: none; }
+        .field input:focus, .field select:focus { border-color: #2563eb; background: white; box-shadow: 0 0 0 3px #2563eb15; }
+
+        .product-info { background: #eff6ff; padding: 10px 12px; border-radius: 7px; font-size: 12px; color: #1e40af; line-height: 1.7; margin-bottom: 12px; }
+        .product-info strong { color: #1e3a8a; }
+
+        .btn { width: 100%; padding: 11px; border: none; border-radius: 7px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn-add { background: #16a34a; color: white; }
+        .btn-add:hover { background: #15803d; }
+        .btn-add:disabled { background: #9ca3af; cursor: not-allowed; }
+
+        .quick { margin-top: 18px; padding-top: 16px; border-top: 1px solid #eef1f6; }
+        .quick h4 { font-size: 13px; margin-bottom: 10px; color: #4b5563; }
+        .quick-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+        .quick-btn { background: #e0e7ff; color: #3730a3; border: none; padding: 7px 11px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600; }
+
+        .cart-panel { background: white; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; overflow: hidden; display: flex; flex-direction: column; }
+        .cart-header { padding: 14px 20px; border-bottom: 1px solid #eef1f6; display: flex; justify-content: space-between; align-items: center; }
+        .cart-header h3 { font-size: 15px; color: #1f2937; }
+        .cart-header .count { background: #eff6ff; color: #1e40af; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+
+        .cart-table-wrap { flex: 1; overflow-y: auto; min-height: 300px; }
+        .cart-table { width: 100%; border-collapse: collapse; }
+        .cart-table th { background: #f8fafc; padding: 11px 12px; text-align: left; font-size: 11px; text-transform: uppercase; color: #6b7280; position: sticky; top: 0; z-index: 5; }
+        .cart-table td { padding: 11px 12px; border-bottom: 1px solid #f1f4f9; font-size: 13px; color: #374151; }
+        .cart-table tbody tr:hover { background: #fafbfd; }
+        .cart-table .empty-row td { text-align: center; padding: 50px 20px; color: #9ca3af; font-size: 14px; }
+
+        .qty-input { width: 60px; padding: 5px 7px; border: 1px solid #d1d9e6; border-radius: 5px; font-size: 13px; text-align: center; }
+        .remove-btn { background: #fee2e2; color: #991b1b; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+        .totals { padding: 18px 20px; background: #f8fafc; border-top: 2px solid #eef1f6; }
+        .total-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; color: #4b5563; }
+        .total-row.grand { font-size: 20px; font-weight: bold; color: #1f2937; padding-top: 10px; margin-top: 8px; border-top: 2px solid #cbd5e1; }
+        .total-row.grand span:last-child { color: #16a34a; }
+
+        .cart-actions { display: flex; gap: 10px; padding: 16px 20px; background: white; border-top: 1px solid #eef1f6; }
+        .cart-actions button { flex: 1; padding: 13px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #fee2e2; color: #991b1b; }
+        .btn-pay { background: #16a34a; color: white; }
+        .btn-pay:disabled { background: #9ca3af; cursor: not-allowed; }
+
+        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #d1d9e6; border-radius: 8px; box-shadow: 0 6px 20px #0000001a; max-height: 220px; overflow-y: auto; z-index: 100; display: none; margin-top: 2px; }
+        .suggestions.show { display: block; }
+        .suggestion-item { padding: 10px 13px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f1f4f9; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .suggestion-item:hover { background: #f0f4ff; }
+        .suggestion-item .name { font-weight: 600; color: #1f2937; }
+        .suggestion-item .meta { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+        .suggestion-item .stock { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+        .suggestion-item .stock.low { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; }
+            .layout { grid-template-columns: 1fr; }
+        }
+        .input-panel h3, .cart-header h3 { color: #111827; font-weight: 800; }
+        .field input[readonly] { color: #111827; background: #f3f4f6; font-weight: 700; }
+        .product-info { color: #111827; background: #f3f4f6; border: 1px solid #e5e7eb; }
+        .product-info strong { color: #111827; }
+        .cart-panel { min-width: 0; }
+        .cart-header { background: #ffffff; }
+        .cart-header h3 { font-size: 17px; }
+        .cart-header .count { background: #ede9fe; color: #5b21b6; }
+        .cart-table th { color: #111827; background: #f3f4f6; font-weight: 800; }
+        .cart-table td { color: #111827; font-weight: 500; }
+        .cart-table td strong { color: #111827; }
+        .cart-table .empty-row td { color: #374151; font-weight: 600; background: #ffffff; }
+        .cart-table-wrap { background: #ffffff; }
+        .discount-cell { color: #b91c1c !important; font-weight: 700 !important; }
+        .field input:focus, .field select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px #7c3aed18; }
+        .btn-add { background: #6d28d9; }
+        .btn-add:hover { background: #5b21b6; }
+        .input-hint { margin-top: 5px; color: #6b7280; font-size: 11px; }
+        .totals { background: #f9fafb; }
+        .total-row { color: #111827; }
+        .total-row.grand { color: #111827; }
+        .total-row.grand span:last-child { color: #5b21b6; }
+        @media (max-width: 600px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 12px; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+    <style>
+        /* Sales invoice readability overrides: keep cart text dark on its light surface. */
+        .cart-header h3 { color: #111827 !important; }
+        .cart-table thead th { color: #111827 !important; background: #f3f4f6 !important; }
+        .cart-table tbody td, .cart-table tbody td strong { color: #111827 !important; }
+        .cart-table tbody tr, .cart-table tbody tr:nth-child(even) { background: #ffffff !important; }
+        .cart-table tbody tr:hover { background: #f9fafb !important; }
+        .cart-table .empty-row td { color: #374151 !important; background: #ffffff !important; }
+        .cart-table .discount-cell { color: #b91c1c !important; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>SmartBiz</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/users">Users & Staff</a>
+    <a href="/products">Products & Inventory</a>
+    <a href="/stock">📦 Stock Overview</a>
+    <a href="/stock-alert">⚠️ Stock Alerts</a>
+    <a href="/sales" class="active">Sales</a>
+    <a href="/ledger">📒 Customer Ledger</a>
+    <a href="/supplier-ledger">🏭 Supplier Ledger</a>
+    <a href="/purchases">Purchases</a>
+    <a href="/expenses">Expenses</a>
+    <a href="/reports">Reports</a>
+    <a href="/profit-loss">📈 Profit/Loss</a>
+    <a href="/daily-summary">📅 Daily Summary</a>
+    <a href="/refund">↩️ Refund</a>
+    <a href="/barcode-print">🏷️ Barcode Print</a>
+    <a href="/audit-log">📋 Audit Log</a>
+    <a href="/backup">💾 Backup</a>
+    <a href="/subscriptions">Subscriptions</a>
+    <a href="/settings">Settings</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div>
+            <h1>Sales</h1>
+            <small>Create invoice, add products to cart, print</small>
+        </div>
+        <div>
+            <strong>{{ full_name or 'User' }}</strong>
+            <small> · {{ role or '' }}</small>
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="panel input-panel">
+            <h3>Input Area</h3>
+
+            <div class="field">
+                <label>Select Product *</label>
+                <input id="product_search" type="text" placeholder="Search product name or scan barcode..." autocomplete="off">
+                <div class="suggestions" id="product_suggestions"></div>
+                <input type="hidden" id="selected_product_id">
+            </div>
+
+            <div class="field">
+                <label>Unit Price (Rs.) *</label>
+                <input id="unit_price" type="number" min="0" step="0.01" readonly placeholder="Auto-filled after product selection" tabindex="-1">
+            </div>
+
+            <div class="product-info" id="product_info" style="display:none;">
+                <div>SKU: <strong id="disp_sku">-</strong></div>
+                <div>Available Stock: <strong id="disp_stock">0</strong></div>
+            </div>
+
+            <div class="field">
+                <label>Quantity *</label>
+                <input id="quantity" type="number" min="1" value="1">
+            </div>
+
+            <div class="field">
+                <label>Discount (Rs.)</label>
+                <input id="item_discount" type="number" min="0" step="0.01" placeholder="Enter discount for this item">
+                <div class="input-hint">Discount applies to this cart line.</div>
+            </div>
+
+            <button class="btn btn-add" id="btn_add_cart" onclick="addToCart()" disabled>+ Add to Cart</button>
+
+            <div class="quick">
+                <h4>Quick Access</h4>
+                <div class="quick-buttons" id="quick_buttons"></div>
+            </div>
+        </div>
+
+        <div class="cart-panel">
+            <div class="cart-header">
+                <h3>Current Invoice / Cart</h3>
+                <span class="count" id="cart_count">0 items</span>
+            </div>
+
+            <div class="cart-table-wrap">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th style="width:50px">#</th>
+                            <th>Product Name</th>
+                            <th style="width:110px">SKU</th>
+                            <th style="width:90px">Qty</th>
+                            <th style="width:110px">Unit Price</th>
+                            <th style="width:105px">Discount</th>
+                            <th style="width:120px">Net Total</th>
+                            <th style="width:80px">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart_body">
+                        <tr class="empty-row"><td colspan="8">No items in cart. Select a product and add it to this invoice.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="padding: 14px 20px; border-top: 1px solid #eef1f6; background: #fafbfd;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <input type="hidden" id="business_id" value="">
+                    <div class="field" style="margin:0">
+                        <label>Payment Method</label>
+                        <select id="payment_method">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="bank">Bank</option>
+                            <option value="online">Online</option>
+                            <option value="credit">Credit</option>
+                        </select>
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Customer Name (optional)</label>
+                        <input id="customer_name" type="text" placeholder="Leave empty to skip">
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Customer Phone (optional)</label>
+                        <input id="customer_phone" type="text" placeholder="03XX-XXXXXXX">
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Customer Email (optional)</label>
+                        <input id="customer_email" type="email" placeholder="customer@example.com">
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Customer Address (optional)</label>
+                        <input id="customer_address" type="text" placeholder="Customer address">
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Paid Amount (Rs.)</label>
+                        <input id="paid_amount" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="renderCart()">
+                    </div>
+                    <div class="field" style="margin:0">
+                        <label>Due Amount (Rs.)</label>
+                        <input id="due_amount" type="text" readonly placeholder="0.00" style="background:#fef3c7;color:#92400e;font-weight:bold;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="totals">
+                <div class="total-row"><span>Subtotal:</span><span>Rs. <span id="disp_subtotal">0.00</span></span></div>
+                <div class="total-row"><span>Discount:</span><span>Rs. <span id="disp_discount">0.00</span></span></div>
+                <div class="total-row grand"><span>Grand Total:</span><span>Rs. <span id="disp_grand">0.00</span></span></div>
+            </div>
+
+            <div class="cart-actions">
+                <button class="btn-cancel" onclick="cancelSale()">Cancel Sale</button>
+                <button class="btn-pay" id="btn_pay" onclick="processPayment()" disabled>Process Payment / Print Invoice</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let cart = [];
+let selectedProduct = null;
+const productSearch = document.getElementById('product_search');
+const suggestionsBox = document.getElementById('product_suggestions');
+let searchTimer = null;
+
+productSearch.addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    const q = this.value.trim();
+    if (q.length < 1) { suggestionsBox.classList.remove('show'); resetSelectedProduct(); return; }
+    searchTimer = setTimeout(() => fetchSuggestions(q), 180);
+});
+document.addEventListener('click', function(e) {
+    if (!productSearch.contains(e.target) && !suggestionsBox.contains(e.target)) suggestionsBox.classList.remove('show');
+});
+
+async function fetchSuggestions(query, autoSelect = false) {
+    try {
+        const res = await fetch('/api/products/search?q=' + encodeURIComponent(query));
+        const data = await res.json();
+        if (autoSelect && data.length === 1) { selectProduct(data[0]); return; }
+        suggestionsBox.innerHTML = '';
+        if (data.length === 0) { suggestionsBox.classList.remove('show'); return; }
+        data.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            const stockClass = p.stock <= p.min_stock ? 'stock low' : 'stock';
+            div.innerHTML = `<div><div class="name">${p.name}</div><div class="meta">${p.sku || ''}</div></div><span class="${stockClass}">${p.stock}</span>`;
+            div.onclick = () => selectProduct(p);
+            suggestionsBox.appendChild(div);
+        });
+        suggestionsBox.classList.add('show');
+    } catch (err) { console.error(err); }
+}
+
+function selectProduct(p) {
+    selectedProduct = p;
+    document.getElementById('selected_product_id').value = p.id;
+    productSearch.value = p.name;
+    document.getElementById('disp_sku').textContent = p.sku || '-';
+    document.getElementById('disp_stock').textContent = p.stock;
+    document.getElementById('unit_price').value = Number(p.sale_price || 0).toFixed(2);
+    document.getElementById('product_info').style.display = 'block';
+    suggestionsBox.classList.remove('show');
+    document.getElementById('quantity').value = 1;
+    document.getElementById('btn_add_cart').disabled = false;
+    document.getElementById('quantity').focus();
+    document.getElementById('quantity').select();
+    document.getElementById('quantity').select();
+}
+
+function resetSelectedProduct() {
+    selectedProduct = null;
+    document.getElementById('selected_product_id').value = '';
+    document.getElementById('disp_sku').textContent = '-';
+    document.getElementById('unit_price').value = '';
+    document.getElementById('item_discount').value = '0';
+    document.getElementById('product_info').style.display = 'none';
+    document.getElementById('btn_add_cart').disabled = true;
+}
+
+function addToCart() {
+    if (!selectedProduct) return;
+    const qty = parseInt(document.getElementById('quantity').value) || 1;
+    const discount = Math.max(0, parseFloat(document.getElementById('item_discount').value) || 0);
+    const unitPrice = Number(selectedProduct.sale_price || 0);
+    const gross = unitPrice * qty;
+    if (qty <= 0) { alert('Quantity must be at least 1'); return; }
+    if (qty > selectedProduct.stock) { alert('Not enough stock. Available: ' + selectedProduct.stock); return; }
+    if (discount > gross) { alert('Discount cannot be greater than the item total.'); return; }
+
+    // Keep separate cart lines so each line can have its own discount.
+    cart.push({ id: selectedProduct.id, name: selectedProduct.name, sku: selectedProduct.sku,
+        price: unitPrice, qty: qty, stock: selectedProduct.stock, discount: discount });
+    resetSelectedProduct();
+    productSearch.value = '';
+    renderCart();
+    productSearch.focus();
+}
+
+function renderCart() {
+    const tbody = document.getElementById('cart_body');
+    if (cart.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No items in cart. Select a product and add it to this invoice.</td></tr>';
+        document.getElementById('cart_count').textContent = '0 items';
+        document.getElementById('btn_pay').disabled = true;
+        updateTotals();
+        return;
+    }
+    tbody.innerHTML = '';
+    cart.forEach((item, idx) => {
+        const lineTotal = Math.max(0, (item.price * item.qty) - item.discount);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx + 1}</td><td><strong>${item.name}</strong></td><td>${item.sku || '-'}</td><td><input class="qty-input" type="number" min="1" max="${item.stock}" value="${item.qty}" onchange="changeQty(${idx}, this.value)"></td><td>Rs. ${item.price.toFixed(2)}</td><td class="discount-cell">Rs. ${item.discount.toFixed(2)}</td><td><strong>Rs. ${lineTotal.toFixed(2)}</strong></td><td><button class="remove-btn" onclick="removeItem(${idx})">Remove</button></td>`;
+        tbody.appendChild(tr);
+    });
+    document.getElementById('cart_count').textContent = cart.length + ' items';
+    document.getElementById('btn_pay').disabled = false;
+    updateTotals();
+}
+
+function changeQty(idx, val) {
+    const qty = parseInt(val) || 1;
+    if (qty <= 0) cart[idx].qty = 1;
+    else if (qty > cart[idx].stock) { alert('Max stock: ' + cart[idx].stock); cart[idx].qty = cart[idx].stock; }
+    else cart[idx].qty = qty;
+    renderCart();
+}
+function removeItem(idx) { cart.splice(idx, 1); renderCart(); }
+
+function updateTotals() {
+    const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+    const discount = cart.reduce((sum, i) => sum + (Number(i.discount) || 0), 0);
+    const grand = Math.max(0, subtotal - discount);
+    const paid = Math.max(0, parseFloat(document.getElementById('paid_amount').value) || 0);
+    const due = Math.max(0, grand - Math.min(paid, grand));
+    document.getElementById('disp_subtotal').textContent = subtotal.toFixed(2);
+    document.getElementById('disp_discount').textContent = discount.toFixed(2);
+    document.getElementById('disp_grand').textContent = grand.toFixed(2);
+    document.getElementById('due_amount').value = due.toFixed(2);
+}
+
+function cancelSale() {
+    if (cart.length === 0) return;
+    if (!confirm('Cancel this sale?')) return;
+    cart = [];
+    document.getElementById('customer_name').value = '';
+    document.getElementById('customer_phone').value = '';
+    document.getElementById('customer_email').value = '';
+    document.getElementById('customer_address').value = '';
+    document.getElementById('item_discount').value = 0;
+    document.getElementById('paid_amount').value = 0;
+    resetSelectedProduct();
+    productSearch.value = '';
+    renderCart();
+}
+
+async function processPayment() {
+    if (cart.length === 0) return;
+    const payload = {
+        items: cart.map(i => {
+            const gross = i.price * i.qty;
+            const discountPercent = gross > 0 ? (i.discount / gross) * 100 : 0;
+            return { product_id: i.id, quantity: i.qty, unit_price: i.price,
+                product_name: i.name, sku: i.sku, discount_percent: discountPercent };
+        }),
+        customer_name: document.getElementById('customer_name').value.trim(),
+        customer_phone: document.getElementById('customer_phone').value.trim(),
+        customer_email: document.getElementById('customer_email').value.trim(),
+        customer_address: document.getElementById('customer_address').value.trim(),
+        payment_method: document.getElementById('payment_method').value,
+        paid_amount: parseFloat(document.getElementById('paid_amount').value) || 0
+    };
+    document.getElementById('btn_pay').disabled = true;
+    document.getElementById('btn_pay').textContent = 'Processing...';
+    try {
+        const res = await fetch('/api/sales/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.status === 'ok') { window.location.href = '/sales/details/' + data.sale_id; }
+        else { alert(data.message || 'Error'); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = 'Process Payment / Print Invoice'; }
+    } catch (e) { alert('Error: ' + e.message); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = 'Process Payment / Print Invoice'; }
+}
+
+// Keyboard workflow: Enter never submits the page unexpectedly.
+const quantityInput = document.getElementById('quantity');
+const discountInput = document.getElementById('item_discount');
+quantityInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); discountInput.focus(); discountInput.select(); }
+});
+discountInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); addToCart(); }
+});
+productSearch.addEventListener('keydown', async function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = this.value.trim();
+    if (!q) return;
+    try {
+        const res = await fetch('/api/products/search?q=' + encodeURIComponent(q));
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) { alert('No matching product found.'); return; }
+        const exact = data.find(p => (p.barcode || '').toLowerCase() === q.toLowerCase() || (p.name || '').toLowerCase() === q.toLowerCase());
+        if (exact || data.length === 1) selectProduct(exact || data[0]);
+        else { fetchSuggestions(q); alert('Multiple products found. Select the correct product from the suggestions.'); }
+    } catch (err) { console.error(err); alert('Could not search products. Please try again.'); }
+});
+
+async function loadQuickAccess() {
+    try {
+        const res = await fetch('/api/products/top?limit=5');
+        const data = await res.json();
+        const box = document.getElementById('quick_buttons');
+        box.innerHTML = '';
+        data.forEach(p => {
+            const btn = document.createElement('button');
+            btn.className = 'quick-btn';
+            btn.textContent = p.name.length > 18 ? p.name.substring(0, 18) + '…' : p.name;
+            btn.onclick = () => selectProduct(p);
+            box.appendChild(btn);
+        });
+        if (data.length === 0) box.innerHTML = '<span style="font-size:12px;color:#9ca3af">No products</span>';
+    } catch (e) { console.error(e); }
+}
+
+loadQuickAccess();
+renderCart();
+</script>
+
+</body>
+</html>

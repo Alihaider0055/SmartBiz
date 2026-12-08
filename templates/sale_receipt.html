@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt - INV-{{ '%06d'|format(sale[0]) }}</title>
+    <style>
+        @page { size: 80mm auto; margin: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', monospace;
+            font-size: 10px; color: #000; background: white;
+            width: 80mm; padding: 3mm; line-height: 1.35;
+        }
+
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .right { text-align: right; }
+
+        /* HEADER */
+        .shop-name {
+            font-size: 15px; font-weight: bold;
+            text-align: center; margin-bottom: 2px;
+        }
+        .shop-info {
+            font-size: 10px; text-align: center;
+            line-height: 1.4;
+        }
+        .shop-info div { margin: 1px 0; }
+
+        /* LOGO */
+        .logo-wrap {
+            text-align: center; margin-bottom: 4px;
+        }
+        .logo-wrap img {
+            max-width: 40mm; max-height: 20mm;
+            object-fit: contain;
+        }
+
+        /* LINES */
+        .line { border-top: 1px dashed #000; margin: 4px 0; }
+        .double-line { border-top: 2px solid #000; margin: 4px 0; }
+
+        /* INFO */
+        .info-row {
+            font-size: 10px; display: flex;
+            justify-content: space-between; margin: 1px 0;
+        }
+        .info-row span:first-child { color: #333; }
+
+        /* ITEMS TABLE */
+        table {
+            width: 100%; border-collapse: collapse; font-size: 9px;
+        }
+        th, td {
+            padding: 2px 1px; text-align: left; vertical-align: top;
+        }
+        th {
+            border-bottom: 1px solid #000;
+            font-weight: bold; font-size: 9px;
+        }
+        .col-num   { width: 6%; }
+        .col-name  { width: 32%; word-break: break-word; }
+        .col-sku   { width: 16%; word-break: break-word; }
+        .col-qty   { width: 8%; text-align: center; }
+        .col-price { width: 14%; text-align: right; }
+        .col-disc  { width: 8%; text-align: right; }
+        .col-total { width: 16%; text-align: right; }
+
+        /* TOTALS */
+        .totals { margin-top: 4px; font-size: 10px; }
+        .totals .row {
+            display: flex; justify-content: space-between;
+            padding: 1px 0;
+        }
+        .totals .row.discount { color: #000; }
+        .grand {
+            font-size: 12px; font-weight: bold;
+            padding: 4px 0;
+            display: flex; justify-content: space-between;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center; font-size: 11px; margin-top: 8px;
+        }
+        .footer-small {
+            text-align: center; font-size: 8px;
+            color: #666; margin-top: 6px;
+        }
+        .cut-line {
+            border-top: 1px dashed #999; margin-top: 10px;
+        }
+
+        /* PRINT BUTTONS */
+        .no-print {
+            background: #f4f6fb; padding: 14px;
+            text-align: center; margin-bottom: 16px; width: 80mm;
+        }
+        .no-print button {
+            padding: 10px 16px; font-size: 12px; font-weight: 700;
+            border: none; border-radius: 6px; cursor: pointer;
+            margin: 3px;
+        }
+        .btn-print { background: #16a34a; color: white; }
+        .btn-edit { background: #2563eb; color: white; }
+        .btn-back { background: #64748b; color: white; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<!-- PRINT BUTTONS -->
+<div class="no-print">
+    <button class="btn-print" onclick="window.print()">🖨 Print</button>
+    <button class="btn-edit" onclick="toggleEdit()" id="editBtn">✏️ Edit</button>
+    <button class="btn-back" onclick="window.close()">✕ Close</button>
+</div>
+
+<!-- SHOP HEADER -->
+{% if settings and settings[7] %}
+<div class="logo-wrap">
+    <img src="{{ settings[7] }}" alt="Logo">
+</div>
+{% endif %}
+
+<div class="shop-name">
+    {% if settings and settings[0] %}
+        {{ settings[0] }}
+    {% else %}
+        {{ sale[1] }}
+    {% endif %}
+</div>
+
+<div class="shop-info">
+    {% if settings and settings[1] %}
+        <div>{{ settings[1] }}</div>
+    {% endif %}
+    {% if settings and settings[2] %}
+        <div>Ph: {{ settings[2] }}</div>
+    {% endif %}
+    {% if settings and settings[3] %}
+        <div>{{ settings[3] }}</div>
+    {% endif %}
+</div>
+
+<div class="line"></div>
+
+<!-- INVOICE INFO -->
+<div class="info-row">
+    <span>Invoice #:</span>
+    <span class="bold">INV-{{ '%06d'|format(sale[0]) }}</span>
+</div>
+<div class="info-row">
+    <span>Date:</span>
+    <span>{{ sale[7].strftime('%d-%b-%Y  %I:%M %p') if sale[7] else '-' }}</span>
+</div>
+<div class="info-row">
+    <span>Customer:</span>
+    <span class="editable" data-field="customer">{{ sale[2] or 'Walk-in' }}</span>
+</div>
+{% if sale[3] %}
+<div class="info-row">
+    <span>Phone:</span>
+    <span class="editable" data-field="phone">{{ sale[3] }}</span>
+</div>
+{% endif %}
+
+<div class="line"></div>
+
+<!-- ITEMS -->
+<table>
+    <thead>
+        <tr>
+            <th class="col-num">#</th>
+            <th class="col-name">Product</th>
+            <th class="col-sku">SKU</th>
+            <th class="col-qty">Qty</th>
+            <th class="col-price">Price</th>
+            <th class="col-disc">Disc</th>
+            <th class="col-total">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% set ns = namespace(subtotal=0, discount=0, total_qty=0) %}
+        {% for item in items %}
+        <tr>
+            <td class="col-num">{{ loop.index }}</td>
+            <td class="col-name"><strong>{{ item[0] }}</strong></td>
+            <td class="col-sku">{{ item[1] or '-' }}</td>
+            <td class="col-qty">{{ item[2] }}</td>
+            <td class="col-price">{{ '%.2f'|format(item[3]|float) }}</td>
+            <td class="col-disc">
+                {% if item|length > 5 and item[5] and item[5]|float > 0 %}
+                    {{ '%.0f'|format(item[5]|float) }}%
+                {% else %}-{% endif %}
+            </td>
+            <td class="col-total">{{ '%.2f'|format(item[4]|float) }}</td>
+        </tr>
+        {% set ns.subtotal = ns.subtotal + ((item[3]|float) * (item[2]|int)) %}
+        {% if item|length > 6 and item[6] %}
+            {% set ns.discount = ns.discount + (item[6]|float) %}
+        {% endif %}
+        {% set ns.total_qty = ns.total_qty + (item[2]|int) %}
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="line"></div>
+
+<!-- TOTALS -->
+<div class="totals">
+    <div class="row">
+        <span>Subtotal:</span>
+        <span>{{ '%.2f'|format(ns.subtotal) }}</span>
+    </div>
+    {% if ns.discount > 0 %}
+    <div class="row discount">
+        <span>Discount:</span>
+        <span>-{{ '%.2f'|format(ns.discount) }}</span>
+    </div>
+    {% endif %}
+</div>
+
+<div class="double-line"></div>
+
+<div class="grand">
+    <span>GRAND TOTAL:</span>
+    <span>{{ '%.2f'|format(sale[4]|float) }}</span>
+</div>
+
+<div class="double-line"></div>
+
+<!-- FOOTER INFO -->
+<div class="info-row" style="margin-top: 4px;">
+    <span>Payment:</span>
+    <span class="bold">{{ sale[5]|upper }}</span>
+</div>
+<div class="info-row">
+    <span>Items: {{ items|length }}</span>
+    <span>Qty: {{ ns.total_qty }}</span>
+</div>
+
+{# Receipt query indexes: sale[4] = total, sale[11] = collected, sale[12] = due #}
+{% set receipt_total = sale[4]|float %}
+{% set receipt_paid = sale[11]|float if sale|length > 11 and sale[11] is not none else 0 %}
+{% set receipt_due = sale[12]|float if sale|length > 12 and sale[12] is not none else (receipt_total - receipt_paid) %}
+{% if receipt_due < 0 %}{% set receipt_due = 0 %}{% endif %}
+<div class="info-row">
+    <span>Collected / Paid:</span>
+    <span class="bold">Rs. {{ '%.2f'|format(receipt_paid) }}</span>
+</div>
+<div class="info-row">
+    <span>Due Amount:</span>
+    <span class="bold">Rs. {{ '%.2f'|format(receipt_due) }}</span>
+</div>
+
+<!-- MESSAGE -->
+<div class="footer">
+    {% if settings and settings[4] %}
+        {{ settings[4] }}
+    {% else %}
+        Thank you for shopping!<br>Visit Again!
+    {% endif %}
+</div>
+
+<div class="footer-small">Made with SmartBiz</div>
+<div class="cut-line"></div>
+
+<script>
+let editing = false;
+
+function toggleEdit() {
+    editing = !editing;
+    const btn = document.getElementById('editBtn');
+    const editables = document.querySelectorAll('.editable');
+
+    editables.forEach(el => {
+        el.contentEditable = editing ? 'true' : 'false';
+        el.style.background = editing ? '#fff3cd' : 'transparent';
+        el.style.padding = editing ? '1px 3px' : '0';
+        el.style.borderRadius = editing ? '3px' : '0';
+    });
+
+    btn.textContent = editing ? '💾 Save' : '✏️ Edit';
+    btn.style.background = editing ? '#dc2626' : '#2563eb';
+
+    if (!editing) {
+        const data = {};
+        editables.forEach(el => {
+            data[el.dataset.field] = el.textContent.trim();
+        });
+        localStorage.setItem('receipt_edit_{{ sale[0] }}', JSON.stringify(data));
+    }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    const saved = localStorage.getItem('receipt_edit_{{ sale[0] }}');
+    if (saved) {
+        const data = JSON.parse(saved);
+        document.querySelectorAll('.editable').forEach(el => {
+            if (data[el.dataset.field]) {
+                el.textContent = data[el.dataset.field];
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

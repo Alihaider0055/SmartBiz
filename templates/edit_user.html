@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Edit User</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif;
+               background: #f4f6fb; color: #1f2937; padding: 24px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .panel {
+            background: white; border-radius: 14px; padding: 30px;
+            box-shadow: 0 2px 12px #0000000a;
+        }
+
+        .panel h1 {
+            font-size: 24px; margin-bottom: 8px;
+        }
+        .panel .sub {
+            color: #6b7280; font-size: 13px; margin-bottom: 24px;
+        }
+
+        .user-header {
+            display: flex; align-items: center; gap: 16px;
+            padding-bottom: 20px; margin-bottom: 24px;
+            border-bottom: 2px solid #f1f4f9;
+        }
+        .avatar {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white; font-size: 24px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            text-transform: uppercase; flex-shrink: 0;
+        }
+        .user-header h2 {
+            font-size: 20px; margin: 0 0 4px;
+        }
+        .user-header .meta {
+            color: #6b7280; font-size: 13px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        .grid .span-2 { grid-column: span 2; }
+
+        .field label {
+            display: block; font-size: 13px; font-weight: 700;
+            color: #4b5563; margin-bottom: 7px;
+        }
+        .field label span { color: #dc2626; }
+        .field input, .field select {
+            width: 100%; padding: 12px; border: 1px solid #dce2ed;
+            border-radius: 8px; background: #fff; font-size: 14px;
+            outline: none;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15;
+        }
+        .field .hint {
+            font-size: 11px; color: #9ca3af; margin-top: 5px;
+        }
+
+        .role-info {
+            background: #eff6ff; border-left: 3px solid #2563eb;
+            border-radius: 8px; padding: 12px 16px;
+            font-size: 12px; color: #1e40af;
+            line-height: 1.7; margin-top: 10px;
+        }
+        .role-info strong { color: #1e3a8a; }
+
+        .form-actions {
+            display: flex; gap: 10px; margin-top: 26px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block; text-decoration: none; border: 0;
+            border-radius: 8px; padding: 12px 22px; cursor: pointer;
+            font-size: 13px; font-weight: 700;
+            text-align: center;
+        }
+        .primary { background: #2563eb; color: #fff; }
+        .primary:hover { background: #1d4ed8; }
+        .secondary { background: #edf0f7; color: #34405a; }
+        .secondary:hover { background: #dde3ef; }
+        .danger { background: #fee2e2; color: #991b1b; }
+        .danger:hover { background: #fecaca; }
+
+        .badge {
+            display: inline-block; padding: 4px 10px;
+            border-radius: 10px; font-size: 11px;
+            font-weight: 700;
+        }
+        .badge.active { background: #dcfce7; color: #166534; }
+        .badge.inactive { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .grid .span-2 { grid-column: auto; }
+            .form-actions { flex-direction: column; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <section class="panel">
+        <h1>✏️ Edit User</h1>
+        <p class="sub">Update user information and permissions</p>
+
+        <div class="user-header">
+            <div class="avatar">{{ (user[3] or 'U')[0] }}</div>
+            <div>
+                <h2>{{ user[3] or 'User' }}</h2>
+                <div class="meta">
+                    @{{ user[2] }}
+                    · Status:
+                    {% if user[5] == 'active' %}
+                        <span class="badge active">Active</span>
+                    {% else %}
+                        <span class="badge inactive">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <form action="/users/edit/{{ user[0] }}" method="POST">
+            <div class="grid">
+
+                <div class="field">
+                    <label>Username <span>*</span></label>
+                    <input type="text" name="username"
+                           value="{{ user[2] }}" required maxlength="80">
+                </div>
+
+                <div class="field">
+                    <label>Full Name <span>*</span></label>
+                    <input type="text" name="full_name"
+                           value="{{ user[3] }}" required maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="tel" name="phone" value="{{ user[6] or '' }}" maxlength="60" placeholder="Staff phone number">
+                </div>
+                <div class="field">
+                    <label>Designation</label>
+                    <input type="text" name="designation" value="{{ user[8] or '' }}" maxlength="120" placeholder="Job title">
+                </div>
+                <div class="field">
+                    <label>Joining Date</label>
+                    <input type="date" name="joining_date" value="{{ user[9].isoformat() if user[9] else '' }}">
+                </div>
+                <div class="field span-2">
+                    <label>Address</label>
+                    <input type="text" name="address" value="{{ user[7] or '' }}" maxlength="500" placeholder="Staff address">
+                </div>
+                <div class="field">
+                    <label>Role <span>*</span></label>
+                    <select name="role" required id="role_select"
+                            onchange="updateRoleInfo()">
+                        <option value="admin"
+                            {% if user[4] == 'admin' %}selected{% endif %}>
+                            Admin — Full access
+                        </option>
+                        <option value="manager"
+                            {% if user[4] == 'manager' %}selected{% endif %}>
+                            Manager — Sales + Reports
+                        </option>
+                        <option value="staff"
+                            {% if user[4] == 'staff' %}selected{% endif %}>
+                            Staff — Basic access
+                        </option>
+                        <option value="cashier"
+                            {% if user[4] == 'cashier' %}selected{% endif %}>
+                            Cashier — Sales only
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Business <span>*</span></label>
+                    <select name="business_id" required>
+                        {% for b in businesses %}
+                        <option value="{{ b[0] }}"
+                            {% if b[0] == user[1] %}selected{% endif %}>
+                            {{ b[1] }}
+                            {% if b[2] == 'inactive' %} (Inactive){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field span-2">
+                    <label>New Password</label>
+                    <input type="password" name="password"
+                           placeholder="Leave empty to keep current password"
+                           minlength="6">
+                    <div class="hint">
+                        Only fill this field if you want to change the password.
+                        Minimum 6 characters.
+                    </div>
+                </div>
+
+                <div class="field span-2">
+                    <label>Role Permissions</label>
+                    <div class="role-info" id="role_info">
+                        <strong>Admin:</strong>
+                        Full access — products, sales, purchases,
+                        expenses, reports, users, settings.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">
+                    💾 Update User
+                </button>
+                <a href="/users" class="btn secondary">← Cancel</a>
+                {% if user[4] != 'super_admin' %}
+                <button type="submit" class="btn danger" formaction="/users/delete/{{ user[0] }}" formmethod="POST" formnovalidate onclick="return confirm('Delete this user?');">🗑 Delete User</button>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+</div>
+
+<script>
+const roleInfo = {
+    'admin': '<strong>Admin:</strong> Full access — products, sales, purchases, expenses, reports, users, settings.',
+    'manager': '<strong>Manager:</strong> Sales, purchases, products, expenses, reports. Cannot manage users or settings.',
+    'staff': '<strong>Staff:</strong> Make sales, view products, print invoices. Limited access.',
+    'cashier': '<strong>Cashier:</strong> Only make sales and print invoices. Cannot access reports or settings.'
+};
+
+function updateRoleInfo() {
+    const role = document.getElementById('role_select').value;
+    document.getElementById('role_info').innerHTML =
+        roleInfo[role] || roleInfo['staff'];
+}
+
+updateRoleInfo();
+</script>
+
+</body>
+</html>

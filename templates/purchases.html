@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Purchases</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #202b43; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; padding: 20px 12px; overflow-y: auto; }
+        .sidebar h2 { text-align: center; margin-bottom: 22px; font-size: 22px; }
+        .sidebar a { display: block; padding: 11px 14px; color: #d1d5db; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 3px; }
+        .sidebar a:hover { background: #374151; color: white; }
+        .sidebar a.active { background: #2563eb; color: white; }
+        .sidebar .logout { background: #dc2626; color: white; text-align: center; margin-top: 20px; }
+
+        .main { margin-left: 220px; padding: 20px; }
+        .topbar { background: white; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 8px #0000000a; }
+        .topbar h1 { font-size: 20px; color: #1f2937; }
+
+        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; margin-bottom: 18px; }
+        .panel h3 { font-size: 15px; margin-bottom: 14px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .form-grid .span-2 { grid-column: span 2; }
+        .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #4b5563; }
+        .field input, .field select { width: 100%; padding: 10px 11px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 13px; background: white; outline: none; }
+        .field input:focus, .field select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15; }
+
+        .btn { padding: 11px 18px; border: none; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-secondary { background: #edf0f7; color: #34405a; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #edf0f5; font-size: 13px; }
+        th { background: #f8f9fc; color: #65718a; font-size: 11px; text-transform: uppercase; }
+        tbody tr:hover { background: #fafbfd; }
+        .badge { padding: 4px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+        .amount { color: #dc2626; font-weight: 700; }
+        .empty { text-align: center; padding: 40px; color: #9ca3af; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid .span-2 { grid-column: auto; }
+        }
+        @media (max-width: 600px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 12px; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>SmartBiz</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/users">Users & Staff</a>
+    <a href="/products">Products & Inventory</a>
+    <a href="/stock">📦 Stock Overview</a>
+    <a href="/stock-alert">⚠️ Stock Alerts</a>
+    <a href="/sales">Sales</a>
+    <a href="/ledger">📒 Customer Ledger</a>
+    <a href="/supplier-ledger">🏭 Supplier Ledger</a>
+    <a href="/purchases" class="active">Purchases</a>
+    <a href="/expenses">Expenses</a>
+    <a href="/reports">Reports</a>
+    <a href="/profit-loss">📈 Profit/Loss</a>
+    <a href="/daily-summary">📅 Daily Summary</a>
+    <a href="/refund">↩️ Refund</a>
+    <a href="/barcode-print">🏷️ Barcode Print</a>
+    <a href="/audit-log">📋 Audit Log</a>
+    <a href="/backup">💾 Backup</a>
+    <a href="/subscriptions">Subscriptions</a>
+    <a href="/settings">Settings</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div><h1>Purchases</h1></div>
+        <div><strong>{{ full_name or 'User' }}</strong></div>
+    </div>
+
+    <div class="panel">
+        <h3>➕ Add Purchase</h3>
+        <form method="post" action="/purchases/add">
+            <div class="form-grid">
+                <input type="hidden" name="business_id" value="">
+                <div class="field">
+                    <label>Supplier (optional)</label>
+                    <input name="supplier_name" placeholder="Leave empty">
+                </div>
+                <div class="field">
+                    <label>Phone</label>
+                    <input name="supplier_phone" placeholder="03XX-XXXXXXX">
+                </div>
+                <div class="field">
+                    <label>Product *</label>
+                    <select name="product_id" required>
+                        <option value="">Select</option>
+                        {% for p in products %}
+                        <option value="{{ p[0] }}">{{ p[1] }} (stock: {{ p[4] }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Quantity *</label>
+                    <input type="number" name="quantity" min="1" value="1" required>
+                </div>
+                <div class="field">
+                    <label>Unit Price *</label>
+                    <input type="number" id="purchase_unit_price" name="unit_price" min="0" step="0.01" placeholder="Enter unit price" required>
+                </div>
+                <div class="field">
+                    <label>Paid Amount (PKR)</label>
+                    <input type="number" id="purchase_paid_amount" name="paid_amount" min="0" step="0.01" placeholder="Enter amount paid">
+                </div>
+                <div class="field">
+                    <label>Due Amount (PKR)</label>
+                    <input type="text" id="purchase_due_amount" readonly placeholder="Calculated automatically">
+                </div>
+                <div class="field">
+                    <label>Payment</label>
+                    <select name="payment_method">
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank</option>
+                        <option value="credit">Credit</option>
+                    </select>
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;">
+                    <button class="btn btn-primary" type="submit" style="width:100%">+ Save Purchase</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Purchase History</h3>
+        <form method="get" style="display:flex;gap:8px;margin-bottom:14px;">
+            <input name="search" value="{{ search }}" placeholder="Search..." style="flex:1;padding:10px;border:1px solid #d1d9e6;border-radius:7px;">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a href="/purchases" class="btn btn-secondary">Clear</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Business</th>
+                        <th>Supplier</th>
+                        <th>Phone</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in purchases %}
+                    <tr>
+                        <td>{{ p[0] }}</td>
+                        <td>{{ p[1] }}</td>
+                        <td>{{ p[2] or '-' }}</td>
+                        <td>{{ p[3] or '-' }}</td>
+                        <td class="amount">Rs. {{ '%.2f'|format(p[4] or 0) }}</td>
+                        <td>{{ p[5] }}</td>
+                        <td><span class="badge">{{ p[6] }}</span></td>
+                        <td>{{ p[7] }}</td>
+                        <td><a class="btn btn-primary" style="padding:6px 10px;font-size:11px;" href="/purchases/details/{{ p[0] }}">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9" class="empty">No purchases.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const qty = document.querySelector('input[name="quantity"]');
+    const price = document.getElementById('purchase_unit_price');
+    const paid = document.getElementById('purchase_paid_amount');
+    const due = document.getElementById('purchase_due_amount');
+    const form = document.querySelector('form[action="/purchases/add"]');
+    function updateDue() {
+        const total = Math.max(0, (Number(qty.value) || 0) * (Number(price.value) || 0));
+        const paidValue = Math.min(total, Math.max(0, Number(paid.value) || 0));
+        due.value = Math.max(0, total - paidValue).toFixed(2);
+    }
+    [qty, price, paid].forEach(el => el.addEventListener('input', updateDue));
+    const fields = Array.from(form.querySelectorAll('input:not([type="hidden"]), select, button[type="submit"]'));
+    fields.forEach((field, index) => field.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || field.tagName === 'BUTTON') return;
+        event.preventDefault();
+        const next = fields[index + 1];
+        if (next) next.focus(); else form.requestSubmit();
+    }));
+    updateDue();
+})();
+</script>
+</body>
+</html>

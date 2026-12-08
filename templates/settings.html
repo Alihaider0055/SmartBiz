@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Settings</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #202b43; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; padding: 20px 12px; overflow-y: auto; }
+        .sidebar h2 { text-align: center; margin-bottom: 22px; font-size: 22px; }
+        .sidebar a { display: block; padding: 11px 14px; color: #d1d5db; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 3px; }
+        .sidebar a:hover { background: #374151; color: white; }
+        .sidebar a.active { background: #2563eb; color: white; }
+        .sidebar .logout { background: #dc2626; color: white; text-align: center; margin-top: 20px; }
+
+        .main { margin-left: 220px; padding: 20px; }
+        .topbar { background: white; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 8px #0000000a; }
+        .topbar h1 { font-size: 20px; }
+
+        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; margin-bottom: 18px; }
+        .panel h3 { font-size: 15px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #f1f4f9; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .form-grid .span-2 { grid-column: span 2; }
+        .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #4b5563; }
+        .field input, .field select { width: 100%; padding: 10px 11px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 13px; background: white; outline: none; }
+        .field input:focus, .field select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15; }
+        .hint { font-size: 11px; color: #9ca3af; margin-top: 5px; }
+
+        .btn { padding: 11px 22px; border: none; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #edf0f5; font-size: 13px; }
+        th { background: #f8f9fc; color: #65718a; font-size: 11px; text-transform: uppercase; }
+        tbody tr:hover { background: #fafbfd; }
+        .currency-tag { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: monospace; }
+        .tax-tag { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+        .empty { text-align: center; padding: 40px; color: #9ca3af; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid .span-2 { grid-column: auto; }
+        }
+        @media (max-width: 600px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 12px; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>SmartBiz</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/businesses">Businesses</a>
+    <a href="/users">Users & Staff</a>
+    <a href="/products">Products & Inventory</a>
+    <a href="/stock">📦 Stock Overview</a>
+    <a href="/stock-alert">⚠️ Stock Alerts</a>
+    <a href="/sales">Sales</a>
+    <a href="/ledger">📒 Customer Ledger</a>
+    <a href="/supplier-ledger">🏭 Supplier Ledger</a>
+    <a href="/purchases">Purchases</a>
+    <a href="/expenses">Expenses</a>
+    <a href="/reports">Reports</a>
+    <a href="/profit-loss">📈 Profit/Loss</a>
+    <a href="/daily-summary">📅 Daily Summary</a>
+    <a href="/refund">↩️ Refund</a>
+    <a href="/barcode-print">🏷️ Barcode Print</a>
+    <a href="/audit-log">📋 Audit Log</a>
+    <a href="/backup">💾 Backup</a>
+    <a href="/subscriptions">Subscriptions</a>
+    <a href="/settings" class="active">Settings</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div><h1>⚙️ Business Settings</h1></div>
+        <div><strong>{{ full_name or 'User' }}</strong></div>
+    </div>
+
+    <div class="panel">
+        <h3>🏢 Business Information</h3>
+
+        <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:8px;font-size:13px;color:#1e40af;margin-bottom:16px;line-height:1.7;">
+            <strong>Note:</strong> This information will appear on invoices and receipts.
+        </div>
+
+        <form method="post" action="/settings">
+            <div class="form-grid">
+
+                {% if role == 'super_admin' %}
+                <div class="field span-2">
+                    <label>Business (System) *</label>
+                    <select name="business_id" required>
+                        <option value="">Select business</option>
+                        {% for b in businesses %}
+                        <option value="{{ b[0] }}">{{ b[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% else %}
+                <input type="hidden" name="business_id" value="{{ session_business_id }}">
+                {% endif %}
+
+                <div class="field">
+                    <label>Currency</label>
+                    <input name="currency" value="PKR" maxlength="10">
+                </div>
+
+                <div class="field span-2">
+                    <label>Receipt Business Name *</label>
+                    <input name="business_name" maxlength="150" placeholder="e.g. Ali Haider Shop">
+                    <div class="hint">This name will appear at the top of receipts.</div>
+                </div>
+
+                <div class="field">
+                    <label>Invoice Prefix</label>
+                    <input name="invoice_prefix" value="SB-" maxlength="20">
+                </div>
+
+                <div class="field span-2">
+                    <label>Address</label>
+                    <input name="address" maxlength="255" placeholder="e.g. Main Bazar, Lahore">
+                </div>
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input name="phone" maxlength="30" placeholder="e.g. 0300-1234567">
+                </div>
+
+                <div class="field span-2">
+                    <label>Email</label>
+                    <input type="email" name="email" maxlength="150" placeholder="business@example.com">
+                </div>
+
+                <div class="field">
+                    <label>Tax %</label>
+                    <input type="number" name="tax_percent" min="0" max="100" step="0.01" value="0">
+                    <div class="hint">GST / sales tax</div>
+                </div>
+
+                <div class="field span-2">
+                    <label>Footer Message</label>
+                    <input name="footer_message" maxlength="255" value="Thank you for shopping! Visit Again!">
+                </div>
+
+                <div class="field">
+                    <label>Logo URL</label>
+                    <input name="logo_url" maxlength="255" placeholder="/static/logo.png">
+                    <div class="hint">Upload your business logo</div>
+                </div>
+
+            </div>
+
+            <div style="margin-top:20px;">
+                <button class="btn btn-primary" type="submit">💾 Save Settings</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>📋 Saved Settings</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Business</th>
+                        <th>Receipt Name</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th>Currency</th>
+                        <th>Tax %</th>
+                        <th>Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in settings_rows %}
+                    <tr>
+                        <td><strong>{{ s[1] }}</strong></td>
+                        <td>{{ s[2] or '-' }}</td>
+                        <td>{{ s[3] or '-' }}</td>
+                        <td>{{ s[4] or '-' }}</td>
+                        <td><span class="currency-tag">{{ s[5] or 'PKR' }}</span></td>
+                        <td><span class="tax-tag">{{ '%.2f'|format(s[6]|float or 0) }}%</span></td>
+                        <td style="font-size:11px;color:#9ca3af;">{{ s[7] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty">No settings saved yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Edit Customer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif;
+               background: #f4f6fb; color: #1f2937; padding: 24px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .panel {
+            background: white; border-radius: 14px; padding: 30px;
+            box-shadow: 0 2px 12px #0000000a;
+        }
+
+        .panel h1 {
+            font-size: 24px; margin-bottom: 8px;
+        }
+        .panel .sub {
+            color: #6b7280; font-size: 13px; margin-bottom: 24px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        .grid .span-2 { grid-column: span 2; }
+
+        .field label {
+            display: block; font-size: 13px; font-weight: 700;
+            color: #4b5563; margin-bottom: 7px;
+        }
+        .field label span { color: #dc2626; }
+        .field input, .field textarea {
+            width: 100%; padding: 12px; border: 1px solid #dce2ed;
+            border-radius: 8px; background: #fff; font-size: 14px;
+            outline: none; font-family: inherit;
+        }
+        .field textarea {
+            resize: vertical; min-height: 90px;
+        }
+        .field input:focus, .field textarea:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15;
+        }
+
+        .form-actions {
+            display: flex; gap: 10px; margin-top: 26px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block; text-decoration: none; border: 0;
+            border-radius: 8px; padding: 12px 22px; cursor: pointer;
+            font-size: 13px; font-weight: 700;
+            text-align: center;
+        }
+        .primary { background: #2563eb; color: #fff; }
+        .primary:hover { background: #1d4ed8; }
+        .secondary { background: #edf0f7; color: #34405a; }
+        .secondary:hover { background: #dde3ef; }
+        .danger { background: #fee2e2; color: #991b1b; }
+        .danger:hover { background: #fecaca; }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .grid .span-2 { grid-column: auto; }
+            .form-actions { flex-direction: column; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <section class="panel">
+        <h1>✏️ Edit Customer</h1>
+        <p class="sub">Update customer information</p>
+
+        <form action="/customers/edit/{{ customer[0] }}" method="POST">
+            <div class="grid">
+
+                <div class="field span-2">
+                    <label>Customer Name <span>*</span></label>
+                    <input type="text" name="customer_name"
+                           value="{{ customer[1] }}" required
+                           maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="text" name="phone"
+                           value="{{ customer[2] or '' }}"
+                           maxlength="30"
+                           placeholder="03XX-XXXXXXX">
+                </div>
+
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" name="email"
+                           value="{{ customer[3] or '' }}"
+                           maxlength="150"
+                           placeholder="customer@example.com">
+                </div>
+
+                <div class="field span-2">
+                    <label>Address</label>
+                    <textarea name="address" maxlength="500"
+                              placeholder="Complete address">{{ customer[4] or '' }}</textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">
+                    💾 Save Changes
+                </button>
+                <a href="/customers" class="btn secondary">
+                    ← Cancel
+                </a>
+                <button type="submit" class="btn danger" formaction="/customers/delete/{{ customer[0] }}" formmethod="POST" formnovalidate onclick="return confirm('Delete this customer?');">🗑 Delete</button>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+</body>
+</html>

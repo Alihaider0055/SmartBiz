@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Subscriptions</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #202b43; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; padding: 20px 12px; overflow-y: auto; }
+        .sidebar h2 { text-align: center; margin-bottom: 22px; font-size: 22px; }
+        .sidebar a { display: block; padding: 11px 14px; color: #d1d5db; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 3px; }
+        .sidebar a:hover { background: #374151; color: white; }
+        .sidebar a.active { background: #2563eb; color: white; }
+        .sidebar .logout { background: #dc2626; color: white; text-align: center; margin-top: 20px; }
+
+        .main { margin-left: 220px; padding: 20px; }
+        .topbar { background: white; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 8px #0000000a; }
+        .topbar h1 { font-size: 20px; }
+
+        .notice { background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 20px; margin-bottom: 18px; color: #92400e; font-size: 13px; font-weight: 600; }
+
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; border-left: 4px solid #2563eb; }
+        .stat.green { border-left-color: #16a34a; }
+        .stat.orange { border-left-color: #f59e0b; }
+        .stat.red { border-left-color: #dc2626; }
+        .stat .label { font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+        .stat .value { font-size: 22px; font-weight: 700; }
+        .stat.green .value { color: #16a34a; }
+        .stat.orange .value { color: #d97706; }
+        .stat.red .value { color: #dc2626; }
+
+        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px #0000000a; margin-bottom: 18px; }
+        .panel h3 { font-size: 15px; margin-bottom: 14px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #4b5563; }
+        .field input, .field select { width: 100%; padding: 10px 11px; border: 1px solid #d1d9e6; border-radius: 7px; font-size: 13px; background: white; outline: none; }
+        .field input:focus, .field select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb15; }
+
+        .btn { padding: 11px 18px; border: none; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-danger { background: #fee2e2; color: #991b1b; }
+        .btn-success { background: #dcfce7; color: #166534; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #edf0f5; font-size: 13px; }
+        th { background: #f8f9fc; color: #65718a; font-size: 11px; text-transform: uppercase; }
+        tbody tr:hover { background: #fafbfd; }
+
+        .badge { padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+        .badge.active { background: #dcfce7; color: #166534; }
+        .badge.inactive { background: #fee2e2; color: #991b1b; }
+        .badge.expired { background: #f3f4f6; color: #6b7280; }
+
+        .plan-badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .plan-trial { background: #fef3c7; color: #92400e; }
+        .plan-monthly { background: #dbeafe; color: #1e40af; }
+        .plan-yearly { background: #dcfce7; color: #166534; }
+        .plan-lifetime { background: #ede9fe; color: #6d28d9; }
+
+        .empty { text-align: center; padding: 40px; color: #9ca3af; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 12px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>SmartBiz</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/businesses">Businesses</a>
+    <a href="/subscriptions" class="active">Subscriptions &amp; Licenses</a>
+    <a href="/audit-log">Audit Logs</a>
+    <a href="/backup">Platform Backup</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div><h1>💳 Subscriptions</h1></div>
+        <div><strong>{{ full_name or 'User' }}</strong></div>
+    </div>
+
+    <div class="notice">
+        ⚠️ <strong>Super Admin Only:</strong> Only the Super Admin can manage subscriptions.
+    </div>
+
+    <div class="stats">
+        <div class="stat green">
+            <div class="label">Active</div>
+            <div class="value">{{ active_count or 0 }}</div>
+        </div>
+        <div class="stat orange">
+            <div class="label">Trial</div>
+            <div class="value">{{ trial_count or 0 }}</div>
+        </div>
+        <div class="stat red">
+            <div class="label">Expired</div>
+            <div class="value">{{ expired_count or 0 }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Total</div>
+            <div class="value">{{ subscriptions|length }}</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>➕ Assign Subscription</h3>
+        <form method="post" action="/subscriptions">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Business *</label>
+                    <select name="business_id" required>
+                        <option value="">Select</option>
+                        {% for b in businesses %}
+                        <option value="{{ b[0] }}">{{ b[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Plan *</label>
+                    <select name="plan">
+                        <option value="trial">Trial (14 days)</option>
+                        <option value="monthly" selected>Monthly (30 days)</option>
+                        <option value="yearly">Yearly (365 days)</option>
+                        <option value="lifetime">Lifetime</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>End Date</label>
+                    <input type="date" name="end_date">
+                </div>
+            </div>
+            <div style="margin-top:16px;">
+                <button class="btn btn-primary" type="submit">💾 Save</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>📋 All Subscriptions</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Business</th>
+                        <th>Plan</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>License Number</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in subscriptions %}
+                    <tr>
+                        <td>#{{ s[0] }}</td>
+                        <td><strong>{{ s[1] }}</strong></td>
+                        <td><span class="plan-badge plan-{{ s[2] }}">{{ s[2] }}</span></td>
+                        <td>{{ s[3] }}</td>
+                        <td>{{ s[4] or 'Lifetime' }}</td>
+                        <td><code>{{ s[6] or 'Not issued' }}</code></td>
+                        <td>
+                            {% if s[5] == 'active' %}<span class="badge active">Active</span>
+                            {% elif s[5] == 'expired' %}<span class="badge expired">Expired</span>
+                            {% else %}<span class="badge inactive">Inactive</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if s[5] == 'active' %}
+                            <form method="post" action="/subscriptions/toggle/{{ s[0] }}">
+                                <button class="btn btn-danger" style="padding:6px 12px;font-size:11px;" type="submit">Deactivate</button>
+                            </form>
+                            {% elif s[5] == 'expired' %}
+                            <span class="badge expired">Renew above</span>
+                            {% else %}
+                            <form method="post" action="/subscriptions/toggle/{{ s[0] }}">
+                                <button class="btn btn-success" style="padding:6px 12px;font-size:11px;" type="submit">Activate</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="empty">No subscriptions yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

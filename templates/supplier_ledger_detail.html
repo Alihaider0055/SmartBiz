@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz | Supplier Account Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='smartbiz_phase2.css') }}">
+    <style>
+        body { background:#080b18; color:#eef0ff; font-family:Inter,Segoe UI,Arial,sans-serif; }
+        .page-wrap { max-width:1180px; margin:0 auto; padding:30px 20px 50px; }
+        .top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+        h1 { font-size:clamp(24px,3vw,32px); margin:0 0 7px; }
+        .sub { color:#a5aec8; font-size:13px; }
+        .back { color:#d8ccff; text-decoration:none; border:1px solid #51417f; border-radius:10px; padding:10px 14px; font-size:13px; }
+        .panel { background:linear-gradient(145deg,rgba(22,27,53,.96),rgba(13,17,36,.98)); border:1px solid rgba(160,140,255,.18); border-radius:16px; padding:20px; overflow:hidden; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:760px; }
+        th,td { padding:13px 12px; text-align:left; border-bottom:1px solid rgba(160,140,255,.12); font-size:13px; }
+        th { color:#aeb6d0; font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+        td { color:#e6e9f8; }
+        .due { color:#ff9baf; font-weight:700; }
+        .paid { color:#7fe0b2; font-weight:700; }
+        .empty { padding:34px 12px; text-align:center; color:#a5aec8; }
+        @media(max-width:600px){ .page-wrap{padding:20px 12px 35px}.panel{padding:12px} }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="top">
+        <div>
+            <h1>Supplier Account Details</h1>
+            <p class="sub">Purchase and payment history for supplier {{ phone }}</p>
+        </div>
+        <a class="back" href="{{ url_for('supplier_ledger') }}">Back to Supplier Ledger</a>
+    </div>
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Purchase ID</th><th>Business</th><th>Supplier</th>
+                        <th>Total</th><th>Paid</th><th>Outstanding</th><th>Status</th><th>Date</th><th>Receive Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in purchases %}
+                    <tr>
+                        <td>#{{ p[0] }}</td>
+                        <td>{{ p[1] }}</td>
+                        <td>{{ p[2] or 'Unknown' }}<br><span class="sub">{{ p[3] or '-' }}</span></td>
+                        <td>Rs. {{ '%.2f'|format(p[4]|float) }}</td>
+                        <td class="paid">Rs. {{ '%.2f'|format(p[5]|float) }}</td>
+                        <td class="due">Rs. {{ '%.2f'|format(p[6]|float) }}</td>
+                        <td>{{ p[7] or '-' }}</td>
+                        <td>{{ p[8].strftime('%d %b %Y') if p[8] else '-' }}</td>
+                        <td>{% if p[6]|float > 0 %}<form method="post" action="/supplier-ledger/receive-payment" style="display:flex;gap:6px;min-width:220px"><input type="hidden" name="purchase_id" value="{{ p[0] }}"><input type="hidden" name="phone" value="{{ phone }}"><input name="amount" type="number" min="0.01" max="{{ p[6] }}" step="0.01" placeholder="Amount" required style="width:105px;padding:7px;border-radius:6px"><select name="payment_method" style="padding:7px;border-radius:6px"><option value="cash">Cash</option><option value="bank">Bank</option><option value="card">Card</option><option value="online">Online</option></select><button class="back" type="submit">Save</button></form>{% else %}<span class="paid">Paid</span>{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9" class="empty">No purchase records were found for this supplier.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>
