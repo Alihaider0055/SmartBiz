@@ -21,18 +21,18 @@
     {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
     <form method="POST" action="{{ url_for('sign_up') }}" autocomplete="on">
       <div class="section">OWNER ACCOUNT</div><div class="grid">
-        <div class="field"><label for="full_name">Full name <span class="required">*</span></label><input id="full_name" name="full_name" type="text" placeholder="Your full name" autocomplete="name" required></div>
-        <div class="field"><label for="username">Username <span class="required">*</span></label><input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="none" required></div>
-        <div class="field full"><label for="email">Email address <span class="required">*</span></label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required><p class="hint">Required for password recovery. Use an email address you can access.</p></div>
+        <div class="field"><label for="full_name">Full name <span class="required">*</span></label><input id="full_name" name="full_name" value="{{ (form or {}).get('full_name', '') }}" type="text" placeholder="Your full name" autocomplete="name" required></div>
+        <div class="field"><label for="username">Username <span class="required">*</span></label><input id="username" name="username" value="{{ (form or {}).get('username', '') }}" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="none" required></div>
+        <div class="field full"><label for="email">Email address <span class="required">*</span></label><input id="email" name="email" value="{{ (form or {}).get('email', '') }}" type="email" placeholder="you@example.com" autocomplete="email" required><p class="hint">Required for password recovery. Use an email address you can access.</p></div>
       </div>
       <div class="section">BUSINESS DETAILS</div><div class="grid">
-        <div class="field"><label for="business_name">Business name <span class="required">*</span></label><input id="business_name" name="business_name" type="text" placeholder="Your business name" required></div>
+        <div class="field"><label for="business_name">Business name <span class="required">*</span></label><input id="business_name" name="business_name" value="{{ (form or {}).get('business_name', '') }}" type="text" placeholder="Your business name" required></div>
         <div class="field"><label for="business_type">Business type</label><select id="business_type" name="business_type"><option value="">Select business type</option><option>Grocery Store</option><option>Pharmacy</option><option>Restaurant</option><option>Hotel</option><option>Garments</option><option>Mobile Shop</option><option>Cosmetics</option><option>Hardware</option><option>Other</option></select></div>
-        <div class="field full"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" placeholder="Optional phone number" autocomplete="tel"></div>
+        <div class="field full"><label for="phone">Phone number</label><input id="phone" name="phone" value="{{ (form or {}).get('phone', '') }}" type="tel" placeholder="Optional phone number" autocomplete="tel"></div>
       </div>
       <div class="section">SECURE YOUR ACCOUNT</div><div class="grid">
-        <div class="field"><label for="password">Password <span class="required">*</span></label><input id="password" name="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password" required></div>
-        <div class="field"><label for="confirm_password">Confirm password <span class="required">*</span></label><input id="confirm_password" name="confirm_password" type="password" minlength="8" placeholder="Repeat password" autocomplete="new-password" required></div>
+        <div class="field"><label for="password">Password <span class="required">*</span></label><input id="password" name="password" type="password" minlength="10" placeholder="At least 10 characters, letters + numbers" autocomplete="new-password" required></div>
+        <div class="field"><label for="confirm_password">Confirm password <span class="required">*</span></label><input id="confirm_password" name="confirm_password" type="password" minlength="10" placeholder="Repeat password" autocomplete="new-password" required></div>
       </div>
       <button class="submit" type="submit">Create Business Account&nbsp; →</button>
     </form>

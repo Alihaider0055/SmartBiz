@@ -4,18 +4,23 @@
 !.env.example
 venv/
 .venv/
+
+# Python
 __pycache__/
 *.py[cod]
-backups/*
-!backups/.gitkeep
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Backups (never commit database dumps)
+backups/
 *.dump
 *.dump.enc
 *.json.enc
-.vscode/backups/
-backups/
-.vscode/backups/
-.vscode/*.json
-.vscode/
 
-# Local template backup
-/templates_backup/
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

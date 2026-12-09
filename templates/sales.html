@@ -144,7 +144,6 @@
     <a href="/barcode-print">🏷️ Barcode Print</a>
     <a href="/audit-log">📋 Audit Log</a>
     <a href="/backup">💾 Backup</a>
-    <a href="/subscriptions">Subscriptions</a>
     <a href="/settings">Settings</a>
     <a href="/logout" class="logout">Logout</a>
 </div>
@@ -309,7 +308,18 @@ async function fetchSuggestions(query, autoSelect = false) {
             const div = document.createElement('div');
             div.className = 'suggestion-item';
             const stockClass = p.stock <= p.min_stock ? 'stock low' : 'stock';
-            div.innerHTML = `<div><div class="name">${p.name}</div><div class="meta">${p.sku || ''}</div></div><span class="${stockClass}">${p.stock}</span>`;
+            const details = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'name';
+            name.textContent = p.name || '';
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            meta.textContent = p.sku || '';
+            details.append(name, meta);
+            const stock = document.createElement('span');
+            stock.className = stockClass;
+            stock.textContent = String(p.stock ?? 0);
+            div.append(details, stock);
             div.onclick = () => selectProduct(p);
             suggestionsBox.appendChild(div);
         });
@@ -364,18 +374,61 @@ function addToCart() {
 
 function renderCart() {
     const tbody = document.getElementById('cart_body');
+    tbody.replaceChildren();
     if (cart.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No items in cart. Select a product and add it to this invoice.</td></tr>';
+        const emptyRow = document.createElement('tr');
+        emptyRow.className = 'empty-row';
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 8;
+        emptyCell.textContent = 'No items in cart. Select a product and add it to this invoice.';
+        emptyRow.appendChild(emptyCell);
+        tbody.appendChild(emptyRow);
         document.getElementById('cart_count').textContent = '0 items';
         document.getElementById('btn_pay').disabled = true;
         updateTotals();
         return;
     }
-    tbody.innerHTML = '';
     cart.forEach((item, idx) => {
         const lineTotal = Math.max(0, (item.price * item.qty) - item.discount);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${idx + 1}</td><td><strong>${item.name}</strong></td><td>${item.sku || '-'}</td><td><input class="qty-input" type="number" min="1" max="${item.stock}" value="${item.qty}" onchange="changeQty(${idx}, this.value)"></td><td>Rs. ${item.price.toFixed(2)}</td><td class="discount-cell">Rs. ${item.discount.toFixed(2)}</td><td><strong>Rs. ${lineTotal.toFixed(2)}</strong></td><td><button class="remove-btn" onclick="removeItem(${idx})">Remove</button></td>`;
+        const cell = (value, className) => {
+            const td = document.createElement('td');
+            if (className) td.className = className;
+            td.textContent = String(value);
+            return td;
+        };
+        tr.appendChild(cell(idx + 1));
+        const nameCell = document.createElement('td');
+        const strongName = document.createElement('strong');
+        strongName.textContent = item.name || '';
+        nameCell.appendChild(strongName);
+        tr.appendChild(nameCell);
+        tr.appendChild(cell(item.sku || '-'));
+        const qtyCell = document.createElement('td');
+        const qtyInput = document.createElement('input');
+        qtyInput.className = 'qty-input';
+        qtyInput.type = 'number';
+        qtyInput.min = '1';
+        qtyInput.max = String(item.stock);
+        qtyInput.value = String(item.qty);
+        qtyInput.addEventListener('change', () => changeQty(idx, qtyInput.value));
+        qtyCell.appendChild(qtyInput);
+        tr.appendChild(qtyCell);
+        tr.appendChild(cell('Rs. ' + Number(item.price).toFixed(2)));
+        tr.appendChild(cell('Rs. ' + Number(item.discount).toFixed(2), 'discount-cell'));
+        const totalCell = document.createElement('td');
+        const totalStrong = document.createElement('strong');
+        totalStrong.textContent = 'Rs. ' + lineTotal.toFixed(2);
+        totalCell.appendChild(totalStrong);
+        tr.appendChild(totalCell);
+        const actionCell = document.createElement('td');
+        const removeButton = document.createElement('button');
+        removeButton.className = 'remove-btn';
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remove';
+        removeButton.addEventListener('click', () => removeItem(idx));
+        actionCell.appendChild(removeButton);
+        tr.appendChild(actionCell);
         tbody.appendChild(tr);
     });
     document.getElementById('cart_count').textContent = cart.length + ' items';

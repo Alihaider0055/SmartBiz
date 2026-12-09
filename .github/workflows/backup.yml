@@ -1,0 +1,55 @@
+name: Nightly database backup
+
+# Free automatic off-site backup: every night the whole database is dumped,
+# encrypted with SMARTBIZ_BACKUP_ENCRYPTION_KEY and stored as a private
+# GitHub Actions artifact for 30 days. Restore steps: docs/BACKUP_AND_RESTORE.md
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   SMARTBIZ_DATABASE_URL           the Neon connection string
+#   SMARTBIZ_BACKUP_ENCRYPTION_KEY  the same key you set on Render
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 02:17 Pakistan time
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          DB: ${{ secrets.SMARTBIZ_DATABASE_URL }}
+          KEY: ${{ secrets.SMARTBIZ_BACKUP_ENCRYPTION_KEY }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$KEY" ]; then
+            echo "::warning::Backup skipped: add SMARTBIZ_DATABASE_URL and SMARTBIZ_BACKUP_ENCRYPTION_KEY repository secrets."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - name: Install PostgreSQL 17 client
+        if: env.SKIP != '1'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - uses: actions/setup-python@v5
+        if: env.SKIP != '1'
+        with:
+          python-version: "3.12"
+      - name: Create encrypted backup
+        if: env.SKIP != '1'
+        env:
+          SMARTBIZ_DATABASE_URL: ${{ secrets.SMARTBIZ_DATABASE_URL }}
+          SMARTBIZ_BACKUP_ENCRYPTION_KEY: ${{ secrets.SMARTBIZ_BACKUP_ENCRYPTION_KEY }}
+        run: |
+          pip install -q cryptography==46.0.7
+          PATH="/usr/lib/postgresql/17/bin:$PATH" python scripts/db_backup.py backup backups
+      - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
+        with:
+          name: smartbiz-backup-${{ github.run_number }}
+          path: backups/*.enc
+          retention-days: 30
+          if-no-files-found: error

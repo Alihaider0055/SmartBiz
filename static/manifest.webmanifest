@@ -2,13 +2,19 @@
   "id": "/",
   "name": "SmartBiz Business Management",
   "short_name": "SmartBiz",
-  "description": "SmartBiz business management and POS",
-  "start_url": "/",
+  "description": "Point of sale, inventory, ledgers and reports for your business.",
+  "start_url": "/dashboard?source=app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#111827",
+  "background_color": "#080b18",
   "theme_color": "#111827",
   "orientation": "any",
+  "lang": "en",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/static/icons/icon-192.png",
@@ -20,7 +26,45 @@
       "src": "/static/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Sale",
+      "url": "/sales",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "url": "/products",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Customer Ledger",
+      "url": "/ledger",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

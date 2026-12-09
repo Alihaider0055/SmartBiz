@@ -1,0 +1,24 @@
+# Render Blueprint: free web service (Docker). Database = Neon free Postgres.
+# Guide: docs/DEPLOY_FREE.md
+services:
+  - type: web
+    name: smartbiz
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: SMARTBIZ_ENV
+        value: production
+      - key: SMARTBIZ_SECRET_KEY
+        generateValue: true
+      - key: SMARTBIZ_DATABASE_URL        # paste the Neon connection string
+        sync: false
+      - key: SMARTBIZ_BACKUP_ENCRYPTION_KEY  # python manage.py generate-keys
+        sync: false
+      - key: SMARTBIZ_TRUST_PROXY
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "2"

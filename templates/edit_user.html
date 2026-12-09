@@ -166,48 +166,31 @@
                 </div>
                 <div class="field">
                     <label>Role <span>*</span></label>
-                    <select name="role" required id="role_select"
-                            onchange="updateRoleInfo()">
-                        <option value="admin"
-                            {% if user[4] == 'admin' %}selected{% endif %}>
-                            Admin — Full access
-                        </option>
-                        <option value="manager"
-                            {% if user[4] == 'manager' %}selected{% endif %}>
-                            Manager — Sales + Reports
-                        </option>
-                        <option value="staff"
-                            {% if user[4] == 'staff' %}selected{% endif %}>
-                            Staff — Basic access
-                        </option>
-                        <option value="cashier"
-                            {% if user[4] == 'cashier' %}selected{% endif %}>
-                            Cashier — Sales only
-                        </option>
+                    {% if is_owner_account %}
+                    <input type="hidden" id="role_select" value="admin">
+                    <input type="text" value="Business Owner (Admin) — Full access" disabled>
+                    {% else %}
+                    <select name="role" required id="role_select" onchange="updateRoleInfo()">
+                        <option value="manager" {% if user[4] == 'manager' %}selected{% endif %}>Manager — Sales + Reports</option>
+                        <option value="staff" {% if user[4] == 'staff' %}selected{% endif %}>Staff — Basic access</option>
+                        <option value="cashier" {% if user[4] == 'cashier' %}selected{% endif %}>Cashier — Sales only</option>
                     </select>
+                    {% endif %}
                 </div>
 
                 <div class="field">
                     <label>Business <span>*</span></label>
-                    <select name="business_id" required>
-                        {% for b in businesses %}
-                        <option value="{{ b[0] }}"
-                            {% if b[0] == user[1] %}selected{% endif %}>
-                            {{ b[1] }}
-                            {% if b[2] == 'inactive' %} (Inactive){% endif %}
-                        </option>
-                        {% endfor %}
-                    </select>
+                    <input type="text" value="{% for b in businesses %}{{ b[1] }}{% endfor %}" disabled>
                 </div>
 
                 <div class="field span-2">
                     <label>New Password</label>
                     <input type="password" name="password"
                            placeholder="Leave empty to keep current password"
-                           minlength="6">
+                           minlength="10">
                     <div class="hint">
                         Only fill this field if you want to change the password.
-                        Minimum 6 characters.
+                        Minimum 10 characters with letters and numbers.
                     </div>
                 </div>
 

@@ -81,7 +81,7 @@
       <div class="card-kicker">WELCOME TO SMARTBIZ</div>
       <h2 id="login-title">Sign in to your account</h2>
       <p class="sub">Enter your account details to securely continue to your workspace.</p>
-      {% if request.args.get("registered") %}<div class="success" role="status">Your business account has been created. You can now sign in.</div>{% endif %}
+      {% if request.args.get("expired") %}<div class="error" role="status">Your session ended. Please sign in again.</div>{% endif %}{% if request.args.get("registered") %}<div class="success" role="status">Your business account has been created. You can now sign in.</div>{% endif %}
       {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
       <form action="{{ url_for('login') }}" method="POST">
         <div class="field">

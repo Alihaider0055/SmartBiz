@@ -97,7 +97,6 @@
     <a href="/barcode-print">🏷️ Barcode Print</a>
     <a href="/audit-log">📋 Audit Log</a>
     <a href="/backup">💾 Backup</a>
-    <a href="/subscriptions">Subscriptions</a>
     <a href="/settings">Settings</a>
     <a href="/logout" class="logout">Logout</a>
 </div>
@@ -298,7 +297,18 @@ async function fetchStockSuggestions(query) {
         data.forEach(p => {
             const div = document.createElement('div');
             div.className = 'suggestion-item';
-            div.innerHTML = `<div><div class="name">${p.name}</div><div class="meta">${p.sku || ''}</div></div><span class="stock">${p.stock}</span>`;
+            const details = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'name';
+            name.textContent = p.name || '';
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            meta.textContent = p.sku || '';
+            details.append(name, meta);
+            const stock = document.createElement('span');
+            stock.className = 'stock';
+            stock.textContent = String(p.stock ?? 0);
+            div.append(details, stock);
             div.onclick = () => { stockSearch.value = p.name; stockProductId.value = p.id; stockSuggestions.classList.remove('show'); };
             stockSuggestions.appendChild(div);
         });
