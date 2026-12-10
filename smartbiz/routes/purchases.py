@@ -1,9 +1,10 @@
 """SmartBiz routes: purchases."""
 import logging
+from decimal import Decimal
 
-from flask import redirect, render_template, request, session
+from flask import flash, redirect, render_template, request, session
 
-from smartbiz.core import app, current_business_id, login_required, safe_float
+from smartbiz.core import app, current_business_id, log_action, login_required, safe_float, to_money
 from smartbiz.db import get_connection
 
 log = logging.getLogger("smartbiz.purchases")
@@ -26,7 +27,7 @@ def purchases():
 
     cur.execute("""
         SELECT product_id, product_name, business_id, purchase_price,
-               stock_quantity
+               stock_quantity, sale_price
         FROM products WHERE business_id = %s AND status = 'active' ORDER BY product_name
     """, (business_id,))
     products_data = cur.fetchall()
@@ -65,64 +66,87 @@ def purchases():
                            role=session.get("role"))
 
 
+def _find_or_create_product(cur, business_id, product_id, form, unit_price):
+    """Return (product_id, product_name, created) for the purchase line.
+
+    An existing product is used when its id is given or its name matches
+    (case-insensitive). Otherwise a new product is created from the form.
+    Raises ValueError with a user-facing message.
+    """
+    name = (form.get("product_name") or "").strip()[:200]
+    sale_text = (form.get("sale_price") or "").strip()
+    sale_price = to_money(sale_text) if sale_text else None
+
+    row = None
+    if product_id and str(product_id).isdigit():
+        cur.execute("SELECT product_id, product_name, status FROM products "
+                    "WHERE product_id=%s AND business_id=%s FOR UPDATE", (product_id, business_id))
+        row = cur.fetchone()
+    if row is None and name:
+        cur.execute("SELECT product_id, product_name, status FROM products "
+                    "WHERE business_id=%s AND LOWER(TRIM(product_name))=LOWER(%s) "
+                    "ORDER BY (status='active') DESC, product_id LIMIT 1 FOR UPDATE", (business_id, name))
+        row = cur.fetchone()
+
+    if row:
+        pid, pname, status = row
+        cur.execute("""
+            UPDATE products
+            SET status='active', purchase_price=%s, sale_price=COALESCE(%s, sale_price)
+            WHERE product_id=%s AND business_id=%s
+        """, (unit_price, sale_price, pid, business_id))
+        return pid, pname, False
+
+    if not name:
+        raise ValueError("Please enter the product name.")
+    if sale_price is None:
+        raise ValueError("Please enter the sale price for the new product \"" + name + "\".")
+    barcode = (form.get("barcode") or "").strip()[:80] or None
+    if barcode:
+        cur.execute("SELECT 1 FROM products WHERE business_id=%s AND (LOWER(barcode)=LOWER(%s) OR LOWER(sku)=LOWER(%s)) LIMIT 1",
+                    (business_id, barcode, barcode))
+        if cur.fetchone():
+            raise ValueError("Another product already uses this barcode/SKU.")
+    cur.execute("""
+        INSERT INTO products
+            (business_id, product_name, sku, barcode, category, purchase_price, sale_price,
+             stock_quantity, minimum_stock_level, status)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, 0, 5, 'active')
+        RETURNING product_id
+    """, (business_id, name, barcode, barcode, (form.get("category") or "").strip()[:100],
+          unit_price, sale_price))
+    return cur.fetchone()[0], name, True
+
+
 @app.route("/purchases/add", methods=["POST"])
 def add_purchase():
-    if not login_required():
-        return redirect("/purchases")
-
-    supplier = request.form.get("supplier_name", "").strip() or "Walk-in Supplier"
-    phone = request.form.get("supplier_phone", "").strip()
+    supplier = request.form.get("supplier_name", "").strip()[:150] or "Walk-in Supplier"
+    phone = request.form.get("supplier_phone", "").strip()[:40]
     product_id = request.form.get("product_id")
-
-    try:
-        qty = int(request.form.get("quantity", "0"))
-        price = safe_float(request.form.get("unit_price", "0"))
-        if not product_id or qty <= 0 or price < 0:
-            raise ValueError
-    except (ValueError, TypeError):
-        return redirect("/purchases")
-
     payment = request.form.get("payment_method", "cash").lower()
     if payment not in ("cash", "card", "bank", "credit", "online"):
         payment = "cash"
 
-    conn = get_connection()
-    cur = conn.cursor()
-    business_id = current_business_id(cur)
-
-    if not business_id:
-        cur.close()
-        conn.close()
+    try:
+        qty_text = (request.form.get("quantity") or "").strip()
+        if not qty_text.isdigit() or int(qty_text) <= 0 or int(qty_text) > 10_000_000:
+            raise ValueError("Quantity must be a whole number of at least 1.")
+        qty = int(qty_text)
+        price = to_money(request.form.get("unit_price"))
+        paid_amount = to_money(request.form.get("paid_amount"))
+    except ValueError as exc:
+        flash(str(exc), "error")
         return redirect("/purchases")
 
+    business_id = current_business_id()
+    conn = get_connection()
+    cur = conn.cursor()
     try:
-        cur.execute("""
-            SELECT product_id, business_id, status
-            FROM products WHERE product_id = %s AND business_id = %s FOR UPDATE
-        """, (product_id, business_id))
-        prod = cur.fetchone()
+        prod_id, prod_name, created = _find_or_create_product(cur, business_id, product_id, request.form, price)
 
-        if not prod:
-            conn.rollback()
-            cur.close()
-            conn.close()
-            return redirect("/purchases")
-
-        prod_db_id = prod[0]
-        prod_status = prod[2]
-
-        if prod_status != "active":
-            conn.rollback()
-            cur.close()
-            conn.close()
-            return redirect("/purchases")
-
-        total = round(qty * price, 2)
-        paid_amount = safe_float(request.form.get("paid_amount") or 0)
-        if paid_amount < 0:
-            raise ValueError("Paid amount cannot be negative")
+        total = (price * qty).quantize(Decimal("0.01"))
         paid_amount = min(paid_amount, total)
-        due_amount = round(total - paid_amount, 2)
+        due_amount = total - paid_amount
         payment_status = "paid" if due_amount == 0 else ("partial" if paid_amount > 0 else "unpaid")
 
         cur.execute("""
@@ -135,17 +159,16 @@ def add_purchase():
         purchase_id = cur.fetchone()[0]
 
         cur.execute("""
-            INSERT INTO purchase_items
-            (purchase_id, product_id, quantity, unit_price, total_price)
+            INSERT INTO purchase_items (purchase_id, product_id, quantity, unit_price, total_price)
             VALUES (%s, %s, %s, %s, %s)
-        """, (purchase_id, prod_db_id, qty, price, total))
+        """, (purchase_id, prod_id, qty, price, total))
 
         cur.execute("""
-            UPDATE products
-            SET stock_quantity = stock_quantity + %s,
-                purchase_price = %s
-            WHERE product_id = %s
-        """, (qty, price, prod_db_id))
+            UPDATE products SET stock_quantity = stock_quantity + %s
+            WHERE product_id = %s AND business_id = %s
+            RETURNING stock_quantity
+        """, (qty, prod_id, business_id))
+        new_stock = cur.fetchone()[0]
 
         if paid_amount > 0:
             cur.execute("""
@@ -155,14 +178,25 @@ def add_purchase():
             """, (purchase_id, business_id, supplier, phone, paid_amount, payment))
 
         conn.commit()
-        log.info("PURCHASE SUCCESS: id=%s" % purchase_id)
-
-    except Exception:
-        log.exception("Purchase error")
+        log.info("PURCHASE SUCCESS: id=%s", purchase_id)
+        log_action("create_purchase", "purchase", purchase_id,
+                   f"Purchased {qty} x {prod_name}" + (" (new product)" if created else ""))
+        message = f"Purchase saved: {qty} x {prod_name}. Stock is now {new_stock}."
+        if created:
+            message += " The product was added to Products."
+        if due_amount > 0:
+            message += f" Due to supplier: {due_amount}."
+        flash(message, "success")
+    except ValueError as exc:
         conn.rollback()
-
-    cur.close()
-    conn.close()
+        flash(str(exc), "error")
+    except Exception:
+        conn.rollback()
+        log.exception("Purchase error")
+        flash("The purchase could not be saved. Nothing was changed; please try again.", "error")
+    finally:
+        cur.close()
+        conn.close()
     return redirect("/purchases")
 
 

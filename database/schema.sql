@@ -290,6 +290,7 @@ ALTER TABLE purchases  ADD COLUMN IF NOT EXISTS due_amount       NUMERIC(14,2) N
 ALTER TABLE purchases  ADD COLUMN IF NOT EXISTS payment_status   VARCHAR(20) DEFAULT 'paid';
 ALTER TABLE refund_items ADD COLUMN IF NOT EXISTS sale_item_id   INTEGER;
 ALTER TABLE sale_items ADD COLUMN IF NOT EXISTS product_name     VARCHAR(200);
+ALTER TABLE sales      ADD COLUMN IF NOT EXISTS updated_at       TIMESTAMP;
 ALTER TABLE sale_items ADD COLUMN IF NOT EXISTS sku              VARCHAR(80);
 
 -- ---------------------------------------------------------------------

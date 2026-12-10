@@ -121,6 +121,18 @@
         .cart-table tbody tr:hover { background: #f9fafb !important; }
         .cart-table .empty-row td { color: #374151 !important; background: #ffffff !important; }
         .cart-table .discount-cell { color: #b91c1c !important; }
+        .edit-banner { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#fef3c7; color:#78350f; border:1px solid #f59e0b; border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:13px; }
+        .edit-banner a { color:#78350f; font-weight:700; }
+        .repeat-hint { display:none; grid-column:1 / -1; background:#eff6ff; color:#1e3a8a; border:1px solid #93c5fd; border-radius:8px; padding:10px 12px; font-size:12.5px; }
+        .repeat-hint button { margin-left:8px; background:#2563eb; color:#fff; border:0; border-radius:6px; padding:6px 10px; font-weight:700; cursor:pointer; }
+        .recent-panel { margin-top:18px; }
+        .recent-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eef1f6; font-size:13px; }
+        .recent-row:last-child { border-bottom:0; }
+        .recent-row .who { color:#6b7280; font-size:12px; }
+        .recent-row .due { color:#b45309; font-weight:700; }
+        .recent-actions a { display:inline-block; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none; margin-left:4px; }
+        .recent-actions .view { background:#edf0f7; color:#34405a; }
+        .recent-actions .edit { background:#2563eb; color:#fff; }
     </style>
 </head>
 <body>
@@ -160,6 +172,16 @@
         </div>
     </div>
 
+    {% if edit_sale %}
+    <div class="edit-banner" role="status">
+        <div>✏️ <strong>Editing Invoice #{{ edit_sale.sale_id }}</strong> ({{ edit_sale.date }}).
+            Add items, change quantities or remove lines, then press <strong>Update Invoice</strong>.
+            Already paid: <strong>Rs. {{ '%.2f'|format(edit_sale.already_paid) }}</strong></div>
+        <a href="/sales/details/{{ edit_sale.sale_id }}">Cancel editing</a>
+    </div>
+    {% endif %}
+    <script id="edit-sale-data" type="application/json">{{ edit_sale|tojson if edit_sale else 'null' }}</script>
+
     <div class="layout">
         <div class="panel input-panel">
             <h3>Input Area</h3>
@@ -197,6 +219,13 @@
             <div class="quick">
                 <h4>Quick Access</h4>
                 <div class="quick-buttons" id="quick_buttons"></div>
+            </div>
+
+            <div class="quick recent-panel">
+                <h4>Recent Invoices</h4>
+                <input id="recent_search" type="text" placeholder="Invoice no., name or phone" autocomplete="off"
+                       style="width:100%;padding:9px 10px;border:1px solid #d1d9e6;border-radius:7px;font-size:13px;margin-bottom:6px;">
+                <div id="recent_list" style="font-size:12px;color:#9ca3af;">Loading…</div>
             </div>
         </div>
 
@@ -255,9 +284,11 @@
                         <label>Customer Address (optional)</label>
                         <input id="customer_address" type="text" placeholder="Customer address">
                     </div>
+                    <div class="repeat-hint" id="repeat_hint"></div>
                     <div class="field" style="margin:0">
-                        <label>Paid Amount (Rs.)</label>
-                        <input id="paid_amount" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="renderCart()">
+                        <label id="paid_label">{% if edit_sale %}Received Now (Rs.){% else %}Paid Amount (Rs.){% endif %}</label>
+                        <input id="paid_amount" type="number" min="0" step="0.01" placeholder="{% if edit_sale %}Extra amount received now{% else %}Enter amount received{% endif %}" oninput="renderCart()">
+                        {% if edit_sale %}<div class="input-hint">Already paid: Rs. {{ '%.2f'|format(edit_sale.already_paid) }}</div>{% endif %}
                     </div>
                     <div class="field" style="margin:0">
                         <label>Due Amount (Rs.)</label>
@@ -273,8 +304,8 @@
             </div>
 
             <div class="cart-actions">
-                <button class="btn-cancel" onclick="cancelSale()">Cancel Sale</button>
-                <button class="btn-pay" id="btn_pay" onclick="processPayment()" disabled>Process Payment / Print Invoice</button>
+                <button class="btn-cancel" onclick="cancelSale()">{% if edit_sale %}Cancel Editing{% else %}Cancel Sale{% endif %}</button>
+                <button class="btn-pay" id="btn_pay" onclick="processPayment()" disabled>{% if edit_sale %}Update Invoice / Print{% else %}Process Payment / Print Invoice{% endif %}</button>
             </div>
         </div>
     </div>
@@ -283,6 +314,9 @@
 <script>
 let cart = [];
 let selectedProduct = null;
+const EDIT = JSON.parse(document.getElementById('edit-sale-data').textContent || 'null');
+const ALREADY_PAID = EDIT ? Number(EDIT.already_paid || 0) : 0;
+const PAY_LABEL = EDIT ? 'Update Invoice / Print' : 'Process Payment / Print Invoice';
 const productSearch = document.getElementById('product_search');
 const suggestionsBox = document.getElementById('product_suggestions');
 let searchTimer = null;
@@ -365,7 +399,7 @@ function addToCart() {
 
     // Keep separate cart lines so each line can have its own discount.
     cart.push({ id: selectedProduct.id, name: selectedProduct.name, sku: selectedProduct.sku,
-        price: unitPrice, qty: qty, stock: selectedProduct.stock, discount: discount });
+        price: unitPrice, qty: qty, stock: selectedProduct.stock, discount: discount, line_id: null });
     resetSelectedProduct();
     productSearch.value = '';
     renderCart();
@@ -449,7 +483,7 @@ function updateTotals() {
     const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
     const discount = cart.reduce((sum, i) => sum + (Number(i.discount) || 0), 0);
     const grand = Math.max(0, subtotal - discount);
-    const paid = Math.max(0, parseFloat(document.getElementById('paid_amount').value) || 0);
+    const paid = ALREADY_PAID + Math.max(0, parseFloat(document.getElementById('paid_amount').value) || 0);
     const due = Math.max(0, grand - Math.min(paid, grand));
     document.getElementById('disp_subtotal').textContent = subtotal.toFixed(2);
     document.getElementById('disp_discount').textContent = discount.toFixed(2);
@@ -458,6 +492,7 @@ function updateTotals() {
 }
 
 function cancelSale() {
+    if (EDIT) { window.location.href = '/sales/details/' + EDIT.sale_id; return; }
     if (cart.length === 0) return;
     if (!confirm('Cancel this sale?')) return;
     cart = [];
@@ -478,7 +513,7 @@ async function processPayment() {
         items: cart.map(i => {
             const gross = i.price * i.qty;
             const discountPercent = gross > 0 ? (i.discount / gross) * 100 : 0;
-            return { product_id: i.id, quantity: i.qty, unit_price: i.price,
+            return { product_id: i.id, quantity: i.qty, unit_price: i.price, line_id: i.line_id || null,
                 product_name: i.name, sku: i.sku, discount_percent: discountPercent };
         }),
         customer_name: document.getElementById('customer_name').value.trim(),
@@ -491,11 +526,12 @@ async function processPayment() {
     document.getElementById('btn_pay').disabled = true;
     document.getElementById('btn_pay').textContent = 'Processing...';
     try {
-        const res = await fetch('/api/sales/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const url = EDIT ? '/api/sales/' + EDIT.sale_id + '/update' : '/api/sales/create';
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await res.json();
-        if (data.status === 'ok') { window.location.href = '/sales/details/' + data.sale_id; }
-        else { alert(data.message || 'Error'); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = 'Process Payment / Print Invoice'; }
-    } catch (e) { alert('Error: ' + e.message); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = 'Process Payment / Print Invoice'; }
+        if (data.status === 'ok') { try { sessionStorage.removeItem('sb_pending_cart'); } catch (e) {} window.location.href = '/sales/details/' + data.sale_id; }
+        else { alert(data.message || 'Error'); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = PAY_LABEL; }
+    } catch (e) { alert('Error: ' + e.message); document.getElementById('btn_pay').disabled = false; document.getElementById('btn_pay').textContent = PAY_LABEL; }
 }
 
 // Keyboard workflow: Enter never submits the page unexpectedly.
@@ -539,7 +575,125 @@ async function loadQuickAccess() {
     } catch (e) { console.error(e); }
 }
 
+// ---------- Enter key moves through the invoice form ----------
+const invoiceFields = ['payment_method', 'customer_name', 'customer_phone', 'customer_email', 'customer_address', 'paid_amount']
+    .map(id => document.getElementById(id));
+invoiceFields.forEach((field, index) => {
+    field.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (field.id === 'customer_phone') checkRepeatCustomer();
+        const next = invoiceFields[index + 1];
+        if (next) { next.focus(); if (next.select) next.select(); }
+        else { const pay = document.getElementById('btn_pay'); if (!pay.disabled) pay.focus(); }
+    });
+});
+
+// ---------- Same customer again: offer to add to their recent invoice ----------
+const repeatHint = document.getElementById('repeat_hint');
+async function checkRepeatCustomer() {
+    if (EDIT) return;
+    const phone = document.getElementById('customer_phone').value.trim();
+    repeatHint.style.display = 'none';
+    if (phone.length < 4) return;
+    try {
+        const res = await fetch('/api/sales/recent?phone=' + encodeURIComponent(phone));
+        const data = await res.json();
+        if (!data.invoices || !data.invoices.length) return;
+        const inv = data.invoices[0];
+        repeatHint.replaceChildren();
+        const text = document.createElement('span');
+        text.textContent = (inv.name || 'This customer') + ' already has Invoice #' + inv.id + ' (' + inv.date +
+            ', Rs. ' + inv.total.toFixed(2) + '). Add these items to the same bill?';
+        repeatHint.appendChild(text);
+        if (data.can_edit) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Add to Invoice #' + inv.id;
+            btn.addEventListener('click', () => openInvoiceForEdit(inv.id));
+            repeatHint.appendChild(btn);
+        }
+        repeatHint.style.display = 'block';
+    } catch (e) { console.error(e); }
+}
+document.getElementById('customer_phone').addEventListener('change', checkRepeatCustomer);
+
+function openInvoiceForEdit(id) {
+    try {
+        if (cart.length) sessionStorage.setItem('sb_pending_cart', JSON.stringify({ target: id, items: cart }));
+    } catch (e) {}
+    window.location.href = '/sales/edit/' + id;
+}
+
+// ---------- Recent invoices list ----------
+const recentList = document.getElementById('recent_list');
+let recentTimer = null;
+async function loadRecent(q) {
+    try {
+        const res = await fetch('/api/sales/recent?q=' + encodeURIComponent(q || ''));
+        const data = await res.json();
+        recentList.replaceChildren();
+        if (!data.invoices || !data.invoices.length) { recentList.textContent = 'No invoices found.'; return; }
+        data.invoices.forEach(inv => {
+            const row = document.createElement('div');
+            row.className = 'recent-row';
+            const info = document.createElement('div');
+            const title = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = '#' + inv.id + '  Rs. ' + inv.total.toFixed(2);
+            title.appendChild(strong);
+            if (inv.due > 0) { const due = document.createElement('span'); due.className = 'due'; due.textContent = '  due ' + inv.due.toFixed(2); title.appendChild(due); }
+            const who = document.createElement('div');
+            who.className = 'who';
+            who.textContent = [inv.name, inv.phone, inv.date].filter(Boolean).join(' · ');
+            info.append(title, who);
+            const actions = document.createElement('div');
+            actions.className = 'recent-actions';
+            const view = document.createElement('a');
+            view.className = 'view'; view.href = '/sales/details/' + inv.id; view.textContent = 'View';
+            actions.appendChild(view);
+            if (data.can_edit && (!EDIT || EDIT.sale_id !== inv.id)) {
+                const edit = document.createElement('a');
+                edit.className = 'edit'; edit.href = '#'; edit.textContent = 'Edit';
+                edit.addEventListener('click', ev => { ev.preventDefault(); openInvoiceForEdit(inv.id); });
+                actions.appendChild(edit);
+            }
+            row.append(info, actions);
+            recentList.appendChild(row);
+        });
+    } catch (e) { recentList.textContent = 'Could not load invoices.'; }
+}
+document.getElementById('recent_search').addEventListener('input', function () {
+    clearTimeout(recentTimer);
+    const q = this.value.trim();
+    recentTimer = setTimeout(() => loadRecent(q), 250);
+});
+
+// ---------- Edit mode: load the saved invoice into the cart ----------
+if (EDIT) {
+    document.querySelector('.topbar h1').textContent = 'Edit Invoice #' + EDIT.sale_id;
+    ['customer_name', 'customer_phone', 'customer_email', 'customer_address'].forEach(id => {
+        document.getElementById(id).value = EDIT[id] || '';
+    });
+    document.getElementById('payment_method').value = EDIT.payment_method || 'cash';
+    cart = EDIT.lines.map(l => ({ id: l.id, name: l.name, sku: l.sku, price: Number(l.price), qty: l.qty,
+        stock: l.stock, discount: Number(l.discount), line_id: l.line_id }));
+    try {
+        const pending = JSON.parse(sessionStorage.getItem('sb_pending_cart') || 'null');
+        if (pending && pending.target === EDIT.sale_id && Array.isArray(pending.items)) {
+            pending.items.forEach(i => {
+                // Same product at the same price joins the existing line (one clean bill).
+                const same = cart.find(c => c.id && c.id === i.id && Number(c.price) === Number(i.price));
+                if (same) { same.qty += i.qty; same.discount = Number(same.discount) + Number(i.discount || 0); }
+                else cart.push(Object.assign({}, i, { line_id: null }));
+            });
+        }
+        sessionStorage.removeItem('sb_pending_cart');
+    } catch (e) {}
+}
+
 loadQuickAccess();
+loadRecent('');
 renderCart();
 </script>
 

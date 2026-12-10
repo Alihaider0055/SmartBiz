@@ -98,14 +98,28 @@
                     <label>Phone</label>
                     <input name="supplier_phone" placeholder="03XX-XXXXXXX">
                 </div>
-                <div class="field">
-                    <label>Product *</label>
-                    <select name="product_id" required>
-                        <option value="">Select</option>
+                <div class="field span-2">
+                    <label for="purchase_product_name">Product name * <span style="font-weight:normal;color:#6b7280;">(type a new name or pick an existing one)</span></label>
+                    <input id="purchase_product_name" name="product_name" list="purchase_products" maxlength="200" autocomplete="off" required placeholder="e.g. Rice 5kg">
+                    <input type="hidden" id="purchase_product_id" name="product_id" value="">
+                    <datalist id="purchase_products">
                         {% for p in products %}
-                        <option value="{{ p[0] }}">{{ p[1] }} (stock: {{ p[4] }})</option>
+                        <option value="{{ p[1] }}" data-id="{{ p[0] }}" data-cost="{{ p[3] }}" data-stock="{{ p[4] }}" data-sale="{{ p[5] }}">Stock: {{ p[4] }}</option>
                         {% endfor %}
-                    </select>
+                    </datalist>
+                    <div id="purchase_product_hint" style="font-size:12px;margin-top:6px;color:#6b7280;">New names are added to Products automatically.</div>
+                </div>
+                <div class="field">
+                    <label for="purchase_sale_price">Sale Price <span style="font-weight:normal;color:#6b7280;">(selling price)</span></label>
+                    <input type="number" id="purchase_sale_price" name="sale_price" min="0" step="0.01" placeholder="Required for new product">
+                </div>
+                <div class="field new-product-only">
+                    <label for="purchase_category">Category <span style="font-weight:normal;color:#6b7280;">(new product)</span></label>
+                    <input id="purchase_category" name="category" maxlength="100" placeholder="Optional">
+                </div>
+                <div class="field new-product-only">
+                    <label for="purchase_barcode">Barcode / SKU <span style="font-weight:normal;color:#6b7280;">(new product)</span></label>
+                    <input id="purchase_barcode" name="barcode" maxlength="80" placeholder="Optional">
                 </div>
                 <div class="field">
                     <label>Quantity *</label>
@@ -196,6 +210,35 @@
         due.value = Math.max(0, total - paidValue).toFixed(2);
     }
     [qty, price, paid].forEach(el => el.addEventListener('input', updateDue));
+    const nameInput = document.getElementById('purchase_product_name');
+    const idInput = document.getElementById('purchase_product_id');
+    const hint = document.getElementById('purchase_product_hint');
+    const salePrice = document.getElementById('purchase_sale_price');
+    const options = Array.from(document.querySelectorAll('#purchase_products option'));
+    const newOnly = Array.from(document.querySelectorAll('.new-product-only'));
+    function matchProduct() {
+        const typed = nameInput.value.trim().toLowerCase();
+        const match = options.find(o => o.value.trim().toLowerCase() === typed);
+        if (match) {
+            idInput.value = match.dataset.id;
+            hint.textContent = 'Existing product — current stock: ' + match.dataset.stock + '. Stock will increase after saving.';
+            hint.style.color = '#15803d';
+            if (!price.value) price.value = match.dataset.cost;
+            salePrice.placeholder = 'Current: ' + match.dataset.sale + ' (leave empty to keep)';
+            salePrice.required = false;
+            newOnly.forEach(el => el.style.display = 'none');
+        } else {
+            idInput.value = '';
+            hint.textContent = typed ? 'New product — it will be added to Products with this purchase.' : 'New names are added to Products automatically.';
+            hint.style.color = typed ? '#2563eb' : '#6b7280';
+            salePrice.placeholder = 'Required for new product';
+            salePrice.required = !!typed;
+            newOnly.forEach(el => el.style.display = '');
+        }
+        updateDue();
+    }
+    nameInput.addEventListener('input', matchProduct);
+    nameInput.addEventListener('change', matchProduct);
     const fields = Array.from(form.querySelectorAll('input:not([type="hidden"]), select, button[type="submit"]'));
     fields.forEach((field, index) => field.addEventListener('keydown', event => {
         if (event.key !== 'Enter' || field.tagName === 'BUTTON') return;

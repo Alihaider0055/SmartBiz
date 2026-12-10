@@ -335,3 +335,28 @@ def test_unique_username_enforced_by_database():
     query("INSERT INTO users (username, password_hash, role) VALUES (%s, 'x', 'staff')", (name,))
     with pytest.raises(psycopg2.errors.UniqueViolation):
         query("INSERT INTO users (username, password_hash, role) VALUES (%s, 'x', 'staff')", (name.upper(),))
+
+
+def test_purchase_with_typed_product_name(client):
+    signup_and_login(client)
+    token = csrf_from(client)
+    name = unique("Sugar")
+    # New product: sale price required
+    client.post("/purchases/add", data={"product_name": name, "quantity": "10", "unit_price": "100",
+                                        "paid_amount": "1000", "csrf_token": token})
+    assert not query("SELECT 1 FROM products WHERE product_name=%s", (name,))
+    client.post("/purchases/add", data={"product_name": name, "quantity": "10", "unit_price": "100",
+                                        "sale_price": "130", "category": "Grocery",
+                                        "paid_amount": "600", "csrf_token": token})
+    pid, stock, cost, sale = query("SELECT product_id, stock_quantity, purchase_price, sale_price "
+                                   "FROM products WHERE product_name=%s", (name,))[0]
+    assert (stock, float(cost), float(sale)) == (10, 100.0, 130.0)
+    assert query("SELECT due_amount FROM purchases p JOIN purchase_items i USING (purchase_id) "
+                 "WHERE i.product_id=%s", (pid,))[0][0] == 400
+    # Same name typed again (different case) -> same product, stock increases, no duplicate
+    client.post("/purchases/add", data={"product_name": name.upper(), "quantity": "5", "unit_price": "110",
+                                        "paid_amount": "550", "csrf_token": token})
+    assert query("SELECT COUNT(*) FROM products WHERE LOWER(product_name)=LOWER(%s)", (name,))[0][0] == 1
+    stock, cost, sale = query("SELECT stock_quantity, purchase_price, sale_price FROM products WHERE product_id=%s", (pid,))[0]
+    assert (stock, float(cost), float(sale)) == (15, 110.0, 130.0)
+    assert name in client.get("/purchases").get_data(as_text=True)

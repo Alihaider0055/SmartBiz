@@ -277,12 +277,28 @@
                 <span>Grand Total:</span>
                 <span>Rs. {{ '%.2f'|format(sale[4]|float) }}</span>
             </div>
+            <div class="total-row">
+                <span>Paid:</span>
+                <span>Rs. {{ '%.2f'|format(sale[11]|float) }}</span>
+            </div>
+            {% if sale[12]|float > 0 %}
+            <div class="total-row" style="color:#b45309;font-weight:700;">
+                <span>Due (Balance):</span>
+                <span>Rs. {{ '%.2f'|format(sale[12]|float) }}</span>
+            </div>
+            {% endif %}
         </div>
 
     </div>
 
     <div class="actions">
         <a href="/sales" class="btn btn-secondary">← Back to Sales</a>
+
+        {% if role in ('admin', 'business_owner', 'manager') %}
+        <a href="/sales/edit/{{ sale[0] }}" class="btn btn-secondary" style="background:#fef3c7;color:#78350f;">
+            ✏️ Edit / Add Items
+        </a>
+        {% endif %}
 
         <button class="btn btn-primary" onclick="window.print()">
             🖨 Print A4 Invoice
